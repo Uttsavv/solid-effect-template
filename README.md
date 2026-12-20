@@ -52,7 +52,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 | Lab      | Dev-only component and token workbench, axe in both themes   | `apps/lab`          |
 | Tests    | Vitest + `@effect/vitest`, Playwright + axe                  |                     |
 | Bench    | tinybench micro, autocannon load, bundle budget              | `bench`             |
-| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets, Renovate    |                     |
+| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets              |                     |
 | CI       | lint, types, tests, e2e, audit, gitleaks, CodeQL, Trivy, lab | `.github/workflows` |
 
 ## Customise

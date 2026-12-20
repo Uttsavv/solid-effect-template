@@ -1,6 +1,6 @@
 # 0004. Security model
 
-Status: Accepted, amended by [0014](0014-review-hardening.md)
+Status: Accepted, amended by [0014](0014-review-hardening.md) and [0017](0017-security-only-updates.md)
 Date: 2026-12-20
 
 ## Decision
@@ -52,9 +52,10 @@ empty on purpose. Secrets are `Redacted` in Effect
 Config and never logged. Compose refuses to start without them.
 
 **Supply chain.** pnpm refuses packages younger than 24 hours and runs no
-install scripts except an allow-list. Renovate pins versions, action digests and
-image digests, waits 3 days before proposing updates and raises security fixes
-immediately. CI runs `pnpm audit`, gitleaks, CodeQL and Trivy on both images.
+install scripts except an allow-list. Dependencies change by hand or through
+Dependabot security updates only, and actions are pinned to commit SHAs (ADR
+0017). CI runs `pnpm audit`, gitleaks, CodeQL and Trivy on both images, daily as
+well as on every change.
 
 **Containers.** Non-root user, read-only filesystem, all capabilities dropped,
 `no-new-privileges`, an init process, health checks, and no published

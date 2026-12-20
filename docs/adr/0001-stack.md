@@ -1,6 +1,6 @@
 # 0001. Stack
 
-Status: Accepted
+Status: Accepted, amended by [0017](0017-security-only-updates.md)
 Date: 2026-12-20
 
 ## Context

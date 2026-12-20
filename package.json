@@ -26,7 +26,7 @@
     "bench": "pnpm --filter @app/bench bench",
     "bench:load": "pnpm --filter @app/bench load",
     "changeset": "changeset",
-    "audit": "pnpm audit --prod --audit-level high",
+    "audit": "pnpm audit --audit-level high",
     "prepare": "lefthook install || true",
     "bench:size": "pnpm --filter @app/bench size",
     "check:comments": "node --experimental-strip-types scripts/comments.ts check",
