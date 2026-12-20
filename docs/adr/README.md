@@ -20,4 +20,4 @@ Template: copy `0000-template.md`.
 | 0010 | [Accessibility](0010-accessibility.md)                       | Accepted |
 | 0011 | [Internationalisation](0011-i18n.md)                         | Accepted |
 | 0012 | [Feature folders](0012-feature-folders.md)                   | Accepted |
-| 0014 | [Development lab](0014-dev-lab.md)                           | Accepted |
+| 0015 | [Development lab](0015-dev-lab.md)                           | Accepted |

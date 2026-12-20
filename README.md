@@ -57,7 +57,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 - **New feature:** follow the Notes slice end to end (ADR 0009).
 - **Design system:** `docs/design-system.md` (rebrand in five variables).
 - **Lab:** `pnpm lab` opens http://localhost:5180 with every component and token,
-  a live rebrand panel and a contrast table. Never built for production (ADR 0014).
+  a live rebrand panel and a contrast table. Never built for production (ADR 0015).
 - **Decisions:** `docs/adr`. Code has no comments by design (ADR 0002).
 
 ## Benchmarks
