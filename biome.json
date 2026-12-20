@@ -42,6 +42,12 @@
       "style": {
         "noNonNullAssertion": "off"
       },
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["Checkbox", "Radio", "Switch"] }
+        }
+      },
       "security": {
         "noDangerouslySetInnerHtml": "error"
       },

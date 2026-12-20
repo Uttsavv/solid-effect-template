@@ -1,0 +1,82 @@
+import { readdirSync } from "node:fs"
+import AxeBuilder from "@axe-core/playwright"
+import { expect, type Page, test } from "@playwright/test"
+
+const ids = ["tokens", "stories"].flatMap((dir) =>
+  readdirSync(new URL(`../src/${dir}`, import.meta.url))
+    .filter((file) => file.endsWith(".tsx"))
+    .map((file) => file.replace(/\.tsx$/, "")),
+)
+
+const expectAccessible = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze()
+  expect(
+    violations.map(
+      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(" ")).join(", ")})`,
+    ),
+  ).toEqual([])
+}
+
+for (const id of ids) {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`${id} renders and passes axe in ${scheme}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on("pageerror", (error) => errors.push(error.message))
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.goto(`/#/${id}`)
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+      await expect(page.locator("[data-story-error]")).toHaveCount(0)
+      await expectAccessible(page)
+      expect(errors).toEqual([])
+    })
+  }
+}
+
+test("the rebrand knobs restyle components live", async ({ page }) => {
+  await page.goto("/#/rebrand")
+  const save = page.getByRole("button", { name: "Save changes" })
+  const before = await save.evaluate((el) => getComputedStyle(el).backgroundColor)
+
+  const hue = page.getByRole("slider", { name: "--brand-hue" })
+  await hue.focus()
+  await page.keyboard.press("PageUp")
+
+  await expect(page.locator("html")).toHaveAttribute("style", /--brand-hue/)
+  await expect
+    .poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe(before)
+
+  await page.getByRole("button", { name: "Reset" }).click()
+  await expect.poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before)
+})
+
+test("the filter narrows the story list", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("searchbox", { name: "Filter stories" }).fill("dialog")
+  const links = page.getByRole("navigation", { name: "Stories" }).getByRole("link")
+  await expect(links).toHaveText(["Alert dialog", "Dialog"])
+})
+
+const OPENERS = [
+  { id: "dialog", trigger: "Open dialog", opened: "dialog" },
+  { id: "alert-dialog", trigger: "Delete project", opened: "alertdialog" },
+  { id: "menu", trigger: "Actions", opened: "menu" },
+  { id: "select", trigger: "Role", opened: "listbox" },
+] as const
+
+for (const { id, trigger, opened } of OPENERS) {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`open ${id} passes axe in ${scheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.goto(`/#/${id}`)
+      await page
+        .getByRole("main")
+        .getByRole(id === "select" ? "combobox" : "button", { name: trigger })
+        .click()
+      await expect(page.getByRole(opened)).toBeVisible()
+      await expectAccessible(page)
+    })
+  }
+}

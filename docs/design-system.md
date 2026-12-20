@@ -20,6 +20,11 @@ button, input, card and page at once, in light and dark.
 Every colour is written in OKLCH with `light-dark()`, so changing the hue keeps
 lightness, and therefore contrast, the same across brands and in both themes.
 
+Try values live first: `pnpm lab`, then open **Rebrand**. It applies the knobs
+to every component and copies the block to paste here. The **Colours** page
+shows each token in both themes with the contrast of every pair the components
+draw.
+
 ## 2. Fonts
 
 Set `--ds-font-sans` and `--ds-font-mono`. Self-host the font files under
@@ -33,7 +38,8 @@ Override any `--ds-*` token (`--ds-bg`, `--ds-surface`, `--ds-muted`,
 `--ds-success`, `--ds-ring`). Give both values: `light-dark(<light>, <dark>)`.
 Keep text on `--ds-primary` at 4.5:1 or more, including the hover tint
 (ui-sdk mixes 15% background into the primary on hover). The e2e suite runs
-axe on every page in both themes and fails on a contrast miss.
+axe on every page in both themes and fails on a contrast miss; `pnpm test:lab`
+does the same for every component.
 
 ## 4. Using tokens in markup
 

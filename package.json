@@ -8,10 +8,12 @@
   },
   "scripts": {
     "dev": "pnpm --parallel --filter ./apps/* dev",
+    "lab": "pnpm --filter @app/lab lab",
     "build": "pnpm -r --filter ./packages/* --filter ./apps/* build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter @app/web test:e2e",
+    "test:lab": "pnpm --filter @app/lab test:e2e",
     "lint": "biome check .",
     "format": "biome check --write .",
     "db:generate": "pnpm --filter @app/api db:generate",
