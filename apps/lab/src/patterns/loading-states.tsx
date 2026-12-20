@@ -1,4 +1,4 @@
-import { Button } from "@app/ui"
+import { Button, Skeleton } from "@app/ui"
 import {
   Progress,
   ProgressIndicator,
@@ -31,6 +31,15 @@ function LoadingStates() {
               <ProgressIndicator />
             </ProgressTrack>
           </Progress>
+        </Specimen>
+        <Specimen label="First load: placeholders shaped like the content" stack>
+          <div aria-hidden="true" class="flex items-center gap-3">
+            <Skeleton class="size-10 rounded-full" />
+            <div class="grid gap-2">
+              <Skeleton class="h-3.5 w-32" />
+              <Skeleton class="h-3 w-48" />
+            </div>
+          </div>
         </Specimen>
         <Specimen label="Refreshing content that is already on screen" stack>
           <div class="grid gap-1 rounded-lg border border-border p-3">

@@ -102,4 +102,9 @@ function Motion() {
   )
 }
 
-export default { title: "Motion", order: 6, view: Motion } satisfies Story
+export default {
+  title: "Motion",
+  order: 6,
+  summary: "Durations, easing and reduced motion for state changes, overlays and loading.",
+  view: Motion,
+} satisfies Story
