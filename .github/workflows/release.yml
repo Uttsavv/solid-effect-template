@@ -19,10 +19,34 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+      - id: changesets
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        continue-on-error: true
         with:
           version: pnpm changeset version
           title: "chore: release"
           commit: "chore: release"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Fail unless only the release PR was refused
+        if: steps.changesets.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          git fetch --quiet origin changeset-release/main
+          if [ "$(git rev-parse FETCH_HEAD^)" != "$GITHUB_SHA" ]; then
+            echo "::error::changesets failed before pushing a release branch for this commit"
+            exit 1
+          fi
+          if out=$(gh api "repos/$REPO/pulls" -f head=changeset-release/main -f base=main \
+            -f title="chore: release" -f body="Versions and changelogs from the pending changesets." 2>&1); then
+            echo "Opened the release PR"
+            exit 0
+          fi
+          if grep -q "GitHub Actions is not permitted to create or approve pull requests" <<<"$out"; then
+            echo "::warning title=Release PR not opened::The changeset-release/main branch is up to date, but GitHub Actions may not create pull requests here. Turn on Settings, Actions, General, Allow GitHub Actions to create and approve pull requests, or open the PR from that branch by hand."
+            exit 0
+          fi
+          echo "$out"
+          exit 1

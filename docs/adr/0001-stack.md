@@ -27,7 +27,10 @@ SQL and observability modules into `effect` itself.
   lefthook, Vitest with `@effect/vitest`, Playwright, tinybench and autocannon
   benchmarks, Changesets. Every PR
   carries a changeset, and the release workflow turns them into versions and
-  per-package changelogs.
+  per-package changelogs. When the repository does not let Actions open pull
+  requests, the workflow still pushes `changeset-release/main` and ends with a
+  warning instead of failing, so main stays green. Any other release failure
+  still fails the job.
 - **TanStack:** not installed. Solid 2's async primitives and the router's
   `query` cover caching, deduplication, revalidation and optimistic updates.
   Add TanStack Query or Table only when a feature needs offline caching,
