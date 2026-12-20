@@ -1,27 +1,65 @@
 import type { Component } from "solid-js"
 
-export type Story = { group: string; title: string; view: Component }
-export type Entry = Story & { id: string }
-
-const GROUP_ORDER = ["Tokens", "App UI", "Actions", "Forms", "Overlays", "Feedback", "Display"]
-
-const modules = import.meta.glob<{ default: Story }>(["./tokens/*.tsx", "./stories/*.tsx"], {
-  eager: true,
-})
-
-const idOf = (path: string) => path.replace(/^.*\/([^/]+)\.tsx$/, "$1")
-
-const rank = (group: string) => {
-  const index = GROUP_ORDER.indexOf(group)
-  return index === -1 ? GROUP_ORDER.length : index
+export type Story = {
+  title: string
+  view: Component
+  group?: string
+  order?: number
+  summary?: string
 }
 
-export const entries: ReadonlyArray<Entry> = Object.entries(modules)
-  .map(([path, module]) => ({ ...module.default, id: idOf(path) }))
-  .sort((a, b) => rank(a.group) - rank(b.group) || a.title.localeCompare(b.title))
+export type Entry = Story & { id: string; section: string; source: string }
 
-export const groups = (list: ReadonlyArray<Entry>) =>
-  [...new Set(list.map((e) => e.group))].map((group) => ({
-    group,
-    entries: list.filter((e) => e.group === group),
-  }))
+const SECTIONS = [
+  { folder: "foundations", name: "Foundations" },
+  { folder: "components", name: "Components" },
+  { folder: "patterns", name: "Patterns" },
+  { folder: "tools", name: "Tools" },
+]
+
+const GROUP_ORDER = ["Inputs", "Actions", "Navigation", "Overlays", "Feedback", "Data display"]
+
+const modules = import.meta.glob<{ default: Story }>(
+  ["./foundations/*.tsx", "./components/*.tsx", "./patterns/*.tsx", "./tools/*.tsx"],
+  { eager: true },
+)
+
+const rankOf = (list: ReadonlyArray<string>, value: string | undefined) => {
+  const index = value === undefined ? -1 : list.indexOf(value)
+  return index === -1 ? list.length : index
+}
+
+const sectionRank = (section: string) =>
+  rankOf(
+    SECTIONS.map((s) => s.name),
+    section,
+  )
+
+export const entries: ReadonlyArray<Entry> = Object.entries(modules)
+  .map(([path, module]) => {
+    const [, folder = "", id = ""] = path.match(/^\.\/([^/]+)\/([^/]+)\.tsx$/) ?? []
+    const section = SECTIONS.find((s) => s.folder === folder)?.name ?? folder
+    return { ...module.default, id, section, source: path.replace(/^\.\//, "apps/lab/src/") }
+  })
+  .sort(
+    (a, b) =>
+      sectionRank(a.section) - sectionRank(b.section) ||
+      rankOf(GROUP_ORDER, a.group) - rankOf(GROUP_ORDER, b.group) ||
+      (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+      a.title.localeCompare(b.title),
+  )
+
+export type Group = { name: string | undefined; entries: ReadonlyArray<Entry> }
+export type Section = { name: string; groups: ReadonlyArray<Group> }
+
+export const sections = (list: ReadonlyArray<Entry>): ReadonlyArray<Section> =>
+  [...new Set(list.map((e) => e.section))].map((name) => {
+    const inSection = list.filter((e) => e.section === name)
+    return {
+      name,
+      groups: [...new Set(inSection.map((e) => e.group))].map((group) => ({
+        name: group,
+        entries: inSection.filter((e) => e.group === group),
+      })),
+    }
+  })

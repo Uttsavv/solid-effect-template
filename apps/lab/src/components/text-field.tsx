@@ -24,4 +24,4 @@ function TextFields() {
   )
 }
 
-export default { group: "App UI", title: "TextField", view: TextFields } satisfies Story
+export default { group: "Inputs", title: "Text field", view: TextFields } satisfies Story

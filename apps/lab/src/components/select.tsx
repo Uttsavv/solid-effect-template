@@ -23,4 +23,4 @@ function Selects() {
   )
 }
 
-export default { group: "Forms", title: "Select", view: Selects } satisfies Story
+export default { group: "Inputs", title: "Select", view: Selects } satisfies Story

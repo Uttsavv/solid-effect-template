@@ -32,4 +32,4 @@ function Inputs() {
   )
 }
 
-export default { group: "Forms", title: "Input", view: Inputs } satisfies Story
+export default { group: "Inputs", title: "Input", view: Inputs } satisfies Story

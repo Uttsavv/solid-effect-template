@@ -21,4 +21,4 @@ function TabsStory() {
   )
 }
 
-export default { group: "Display", title: "Tabs", view: TabsStory } satisfies Story
+export default { group: "Navigation", title: "Tabs", view: TabsStory } satisfies Story

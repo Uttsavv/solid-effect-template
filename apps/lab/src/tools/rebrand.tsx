@@ -48,7 +48,7 @@ function KnobSlider(props: { knob: Knob; value: number; onChange: (value: number
         format={{ maximumFractionDigits: 3 }}
         onValueChange={(next) => props.onChange(next)}
       >
-        <SliderValue class="text-xs tabular-nums" />
+        <SliderValue aria-live="off" class="text-xs tabular-nums" />
         <SliderControl>
           <SliderTrack>
             <SliderIndicator />
@@ -87,8 +87,8 @@ function Rebrand() {
         Colours page for contrast.
       </p>
       <div class="grid gap-6 lg:grid-cols-2">
-        <section class="grid content-start gap-5 rounded-lg border border-border bg-card p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Knobs</h2>
+        <section class="grid content-start gap-5 rounded-xl border border-border bg-card p-6">
+          <h2 class="text-sm font-medium">Knobs</h2>
           <For each={KNOBS}>
             {(knob) => (
               <KnobSlider
@@ -106,8 +106,8 @@ function Rebrand() {
           </div>
           <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{css()}</pre>
         </section>
-        <section class="grid content-start gap-4 rounded-lg border border-border bg-card p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Preview</h2>
+        <section class="grid content-start gap-4 rounded-xl border border-border bg-card p-6">
+          <h2 class="text-sm font-medium">Preview</h2>
           <div class="flex flex-wrap gap-3">
             <Button data-variant="solid">Save changes</Button>
             <Button>Cancel</Button>
@@ -136,4 +136,9 @@ function Rebrand() {
   )
 }
 
-export default { group: "Tokens", title: "Rebrand", view: Rebrand } satisfies Story
+export default {
+  title: "Rebrand",
+  summary:
+    "Turn the brand knobs and watch every page of the lab update, then copy the CSS into tokens.css.",
+  view: Rebrand,
+} satisfies Story

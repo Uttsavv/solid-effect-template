@@ -27,4 +27,4 @@ function Switches() {
   )
 }
 
-export default { group: "Forms", title: "Switch", view: Switches } satisfies Story
+export default { group: "Inputs", title: "Switch", view: Switches } satisfies Story

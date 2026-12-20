@@ -42,4 +42,4 @@ function Sliders() {
   )
 }
 
-export default { group: "Forms", title: "Slider", view: Sliders } satisfies Story
+export default { group: "Inputs", title: "Slider", view: Sliders } satisfies Story
