@@ -258,7 +258,7 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
     <aside
       aria-labelledby="notes-heading"
       data-lab-annotator
-      class="sticky top-0 grid h-dvh grid-rows-[auto_1fr_auto] border-s border-border bg-surface"
+      class="grid grid-rows-[auto_1fr_auto] border-t border-border bg-surface max-lg:max-h-[50dvh] lg:sticky lg:top-0 lg:h-dvh lg:border-s lg:border-t-0"
     >
       <header class="grid gap-1 border-b border-border px-4 py-3">
         <h2 id="notes-heading" class="text-sm font-semibold">

@@ -48,7 +48,7 @@ function KnobSlider(props: { knob: Knob; value: number; onChange: (value: number
         format={{ maximumFractionDigits: 3 }}
         onValueChange={(next) => props.onChange(next)}
       >
-        <SliderValue class="text-xs tabular-nums" />
+        <SliderValue aria-live="off" class="text-xs tabular-nums" />
         <SliderControl>
           <SliderTrack>
             <SliderIndicator />

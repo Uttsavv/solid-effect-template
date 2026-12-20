@@ -28,6 +28,7 @@ export function Lab() {
   const [dir, setDir] = createSignal<"ltr" | "rtl">("ltr")
   const [canvas, setCanvas] = createSignal<Canvas>({ width: "fill", ground: "plain" })
   const [annotating, setAnnotating] = createSignal(false)
+  const [menuOpen, setMenuOpen] = createSignal(false)
   let search: HTMLInputElement | undefined
 
   onSettled(() => {
@@ -86,20 +87,33 @@ export function Lab() {
 
   return (
     <div
-      class="grid min-h-dvh grid-cols-[15rem_minmax(0,1fr)] data-[notes]:grid-cols-[15rem_minmax(0,1fr)_20rem]"
+      class="grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-rows-none md:grid-cols-[15rem_minmax(0,1fr)] lg:data-[notes]:grid-cols-[15rem_minmax(0,1fr)_20rem]"
       data-notes={annotating() ? "" : undefined}
     >
       <aside
         data-lab-chrome
-        class="sticky top-0 grid h-dvh grid-rows-[auto_auto_1fr] gap-3 overflow-hidden border-e border-border bg-surface"
+        class="grid content-start gap-3 border-b border-border bg-surface pb-3 md:sticky md:top-0 md:h-dvh md:grid-rows-[auto_auto_1fr] md:overflow-hidden md:border-e md:border-b-0 md:pb-0"
       >
         <div class="flex items-baseline justify-between px-4 pt-4">
           <a href="#/" class="text-[15px] font-semibold tracking-tight text-fg no-underline">
             Lab
           </a>
-          <span class="text-xs text-muted-fg tabular-nums">{entries.length} stories</span>
+          <span class="text-xs text-muted-fg tabular-nums max-md:hidden">
+            {entries.length} stories
+          </span>
+          <Button
+            class="min-h-8 md:hidden"
+            aria-expanded={menuOpen() ? "true" : "false"}
+            aria-controls="lab-stories"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen() ? "Hide stories" : "Stories"}
+          </Button>
         </div>
-        <div class="relative px-3">
+        <div
+          class="relative px-3 max-md:hidden max-md:data-[open]:block"
+          data-open={menuOpen() ? "" : undefined}
+        >
           <Input
             ref={(el: HTMLInputElement) => (search = el)}
             type="search"
@@ -117,7 +131,12 @@ export function Lab() {
             /
           </span>
         </div>
-        <nav aria-label="Stories" class="grid content-start gap-5 overflow-y-auto px-3 pb-6">
+        <nav
+          id="lab-stories"
+          aria-label="Stories"
+          data-open={menuOpen() ? "" : undefined}
+          class="grid content-start gap-5 overflow-y-auto px-3 pb-6 max-md:hidden max-md:max-h-[60dvh] max-md:data-[open]:grid"
+        >
           <For
             each={visible()}
             fallback={
@@ -149,6 +168,7 @@ export function Lab() {
                       <li>
                         <a
                           href={`#/${story.id}`}
+                          onClick={() => setMenuOpen(false)}
                           aria-current={story.id === current() ? "page" : undefined}
                           class="flex min-h-8 items-center justify-between rounded-md px-2 text-[13px] text-fg no-underline transition-colors hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
                         >
@@ -173,7 +193,7 @@ export function Lab() {
       <div class="flex min-w-0 flex-col">
         <header
           data-lab-chrome
-          class="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-bg/85 px-6 py-2.5 backdrop-blur"
+          class="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-bg/85 px-4 py-2.5 backdrop-blur md:px-6"
         >
           <SegmentedControl
             aria-label="Canvas width"
@@ -202,7 +222,7 @@ export function Lab() {
               Grid
             </SegmentedControlItem>
           </SegmentedControl>
-          <div class="ms-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:ms-auto">
             <Toggle
               class={`${item} gap-2`}
               pressed={annotating()}
@@ -234,7 +254,7 @@ export function Lab() {
         <main
           data-lab-canvas
           data-ground={canvas().ground}
-          class="flex-1 px-6 py-8 data-[ground=grid]:bg-[radial-gradient(var(--ds-border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
+          class="flex-1 px-4 py-6 md:px-6 md:py-8 data-[ground=grid]:bg-[radial-gradient(var(--ds-border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
         >
           <div
             class="mx-auto grid content-start gap-8 transition-[max-width] duration-200 ease-out"
