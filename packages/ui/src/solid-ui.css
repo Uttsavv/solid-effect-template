@@ -164,7 +164,7 @@
   }
 
   .cn-sheet-overlay {
-    @apply bg-black/10 supports-backdrop-filter:backdrop-blur-xs;
+    @apply bg-overlay supports-backdrop-filter:backdrop-blur-xs;
   }
 
   .cn-sheet-content {

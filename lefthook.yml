@@ -11,6 +11,9 @@ pre-commit:
     boundaries:
       glob: "apps/*/src/**/*.{ts,tsx}"
       run: pnpm check:boundaries
+    colors:
+      glob: "*.{ts,tsx,css}"
+      run: pnpm check:colors
 pre-push:
   commands:
     typecheck:

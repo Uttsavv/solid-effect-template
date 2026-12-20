@@ -1,0 +1,71 @@
+@media (pointer: coarse) {
+  :where(
+    .cn-button,
+    .cn-input,
+    [data-slot="button"],
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="number-input-control"],
+    [data-slot="password-input-control"],
+    [data-slot="autocomplete-input"],
+    [data-slot="date-input"],
+    [data-slot="time-input"],
+    [data-slot="file-input-trigger"],
+    [data-slot="otp-input-slot"],
+    [data-slot="select-trigger"],
+    [data-slot="combobox-trigger"],
+    [data-slot="combobox-input"],
+    [data-slot="segmented-control-item"],
+    [data-slot="tabs-tab"],
+    [data-slot="toggle"],
+    [data-slot="accordion-trigger"],
+    [data-slot="collapsible-trigger"],
+    [data-slot="menu-trigger"],
+    [data-slot="menu-item"],
+    [data-slot="menu-checkbox-item"],
+    [data-slot="menu-radio-item"],
+    [data-slot="select-item"],
+    [data-slot="combobox-item"],
+    [data-slot="listbox-item"],
+    [data-slot="pagination-link"],
+    [data-slot="toolbar-button"]
+  ) {
+    min-block-size: var(--touch-target);
+  }
+
+  :where(
+    .cn-button-size-icon,
+    .cn-button-size-icon-xs,
+    .cn-button-size-icon-sm,
+    .cn-button-size-icon-lg,
+    [data-slot="dialog-close"],
+    [data-slot="popover-close"],
+    [data-slot="toast-close"],
+    [data-slot="input-clear"],
+    [data-slot="password-input-toggle"]
+  ) {
+    min-block-size: var(--touch-target);
+    min-inline-size: var(--touch-target);
+  }
+
+  :where([data-slot="number-input-decrement"], [data-slot="number-input-increment"]) {
+    min-block-size: var(--touch-target);
+    min-inline-size: calc(var(--touch-target) + 1px);
+  }
+
+  :where(label, [data-slot="field"]):has(
+    > :is([data-slot="checkbox"], [data-slot="radio"], [data-slot="switch"])
+  ) {
+    min-block-size: var(--touch-target);
+  }
+
+  :where([data-slot="slider-thumb"])::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: var(--touch-target);
+    block-size: var(--touch-target);
+    translate: -50% -50%;
+  }
+}

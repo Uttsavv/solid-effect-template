@@ -5,12 +5,15 @@ import {
   colorTokens,
   contrast,
   createTokenRevision,
+  primitiveTokens,
   resolveColor,
-  type Scheme,
+  rolesOf,
+  type Theme,
+  themes,
   utilityOf,
 } from "./read.ts"
 
-const SCHEMES: ReadonlyArray<Scheme> = ["light", "dark"]
+const THEME_NAMES: Record<Theme, string> = { light: "Light", dark: "Dark", darker: "Darker" }
 
 type Pair = { label: string; fg: string; bg: string; minimum: number }
 
@@ -39,7 +42,7 @@ const PAIRS: ReadonlyArray<Pair> = [
   {
     label: "Text on primary, hovered",
     fg: "var(--primary-foreground)",
-    bg: "color-mix(in oklab, var(--primary) 85%, var(--background))",
+    bg: "color-mix(in oklab, var(--primary) 80%, var(--background))",
     minimum: 4.5,
   },
   {
@@ -61,7 +64,16 @@ const PAIRS: ReadonlyArray<Pair> = [
     minimum: 4.5,
   },
   { label: "Success on background", fg: "var(--success)", bg: "var(--background)", minimum: 3 },
+  {
+    label: "Destructive text on surface",
+    fg: "var(--destructive)",
+    bg: "var(--card)",
+    minimum: 4.5,
+  },
   { label: "Input edge on background", fg: "var(--input)", bg: "var(--background)", minimum: 3 },
+  { label: "Input edge on surface", fg: "var(--input)", bg: "var(--card)", minimum: 3 },
+  { label: "Focus ring on background", fg: "var(--ring)", bg: "var(--background)", minimum: 3 },
+  { label: "Focus ring on surface", fg: "var(--ring)", bg: "var(--card)", minimum: 3 },
 ]
 
 const ROLES = [
@@ -102,12 +114,12 @@ const ROLES = [
   },
 ]
 
-function Swatch(props: { token: string; scheme: Scheme; value: string }) {
+function Swatch(props: { value: string }) {
   return (
     <div class="flex items-center gap-3">
       <span
         class="size-10 shrink-0 rounded-md border border-border"
-        style={{ "color-scheme": props.scheme, "background-color": `var(${props.token})` }}
+        style={{ "background-color": props.value }}
       />
       <code class="font-mono text-xs text-muted-foreground">{props.value}</code>
     </div>
@@ -122,7 +134,7 @@ function Colors() {
     return colorTokens.map((token) => ({
       token,
       utility: utilityOf.get(token),
-      values: SCHEMES.map((scheme) => resolveColor(`var(${token})`, scheme)),
+      values: themes.map((theme) => resolveColor(`var(${token})`, theme)),
     }))
   })
 
@@ -130,9 +142,18 @@ function Colors() {
     revision()
     return PAIRS.map((pair) => ({
       ...pair,
-      ratios: SCHEMES.map((scheme) =>
-        contrast(resolveColor(pair.fg, scheme), resolveColor(pair.bg, scheme)),
+      ratios: themes.map((theme) =>
+        contrast(resolveColor(pair.fg, theme), resolveColor(pair.bg, theme)),
       ),
+    }))
+  })
+
+  const ramp = createMemo(() => {
+    revision()
+    return primitiveTokens.map((token) => ({
+      token,
+      value: getComputedStyle(document.documentElement).getPropertyValue(token).trim(),
+      roles: rolesOf(token),
     }))
   })
 
@@ -165,8 +186,9 @@ function Colors() {
           do={[
             "Use the Tailwind utility for the role, such as bg-card or text-muted-foreground.",
             "Pair each surface with its own foreground token.",
-            "Keep primary to one action per view so it stays meaningful.",
+            "Keep primary to one action per view; the web e2e suite fails a page with two.",
             "Check the contrast table below after any token change.",
+            "Change a role by pointing it at another ramp step, adjusting lightness, not hue.",
           ]}
           dont={[
             "Write raw hex or oklch values in components.",
@@ -178,91 +200,137 @@ function Colors() {
       </DocSection>
       <DocSection
         title="Contrast"
-        lead="The pairs components actually draw, measured live in both schemes against WCAG AA."
+        lead="The pairs components actually draw, measured live in Light, Dark and Darker against WCAG AA. A failing pair fails pnpm test:lab."
       >
-        <table class="w-full border-collapse text-sm">
-          <caption class="sr-only">Contrast</caption>
-          <thead>
-            <tr class="border-b border-border text-start text-muted-foreground">
-              <th scope="col" class="py-2 text-start font-medium">
-                Pair
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Needs
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Light
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Dark
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={pairs()}>
-              {(pair) => (
-                <tr class="border-b border-border">
-                  <th scope="row" class="py-2 text-start font-normal">
-                    {pair.label}
-                  </th>
-                  <td class="py-2 tabular-nums">{pair.minimum}:1</td>
-                  <For each={pair.ratios} keyed={false}>
-                    {(ratio) => (
-                      <td class="py-2 tabular-nums" data-pass={ratio() >= pair.minimum}>
-                        {ratio().toFixed(2)}:1 {ratio() >= pair.minimum ? "✓ pass" : "✗ fail"}
-                      </td>
-                    )}
-                  </For>
-                </tr>
-              )}
-            </For>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
+            <caption class="sr-only">Contrast</caption>
+            <thead>
+              <tr class="border-b border-border text-start text-muted-foreground">
+                <th scope="col" class="py-2 text-start font-medium">
+                  Pair
+                </th>
+                <th scope="col" class="py-2 text-start font-medium">
+                  Needs
+                </th>
+                <For each={themes}>
+                  {(theme) => (
+                    <th scope="col" class="py-2 text-start font-medium">
+                      {THEME_NAMES[theme]}
+                    </th>
+                  )}
+                </For>
+              </tr>
+            </thead>
+            <tbody>
+              <For each={pairs()}>
+                {(pair) => (
+                  <tr class="border-b border-border">
+                    <th scope="row" class="py-2 text-start font-normal">
+                      {pair.label}
+                    </th>
+                    <td class="py-2 tabular-nums">{pair.minimum}:1</td>
+                    <For each={pair.ratios} keyed={false}>
+                      {(ratio) => (
+                        <td class="py-2 tabular-nums" data-pass={ratio() >= pair.minimum}>
+                          {ratio().toFixed(2)}:1 {ratio() >= pair.minimum ? "✓ pass" : "✗ fail"}
+                        </td>
+                      )}
+                    </For>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </table>
+        </div>
+      </DocSection>
+      <DocSection
+        title="Ramps"
+        lead="The primitive tier: OKLCH steps generated by culori from packages/ui/src/palette.ts, clamped to sRGB. pnpm palette writes palette.css with only the steps a role uses, and every step lists its roles. Components never use these directly; pnpm check:colors fails if they do."
+      >
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
+            <caption class="sr-only">Primitive ramp steps</caption>
+            <thead>
+              <tr class="border-b border-border text-muted-foreground">
+                <th scope="col" class="py-2 text-start font-medium">
+                  Step
+                </th>
+                <th scope="col" class="py-2 text-start font-medium">
+                  Value
+                </th>
+                <th scope="col" class="py-2 text-start font-medium">
+                  Roles
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <For each={ramp()}>
+                {(row) => (
+                  <tr class="border-b border-border" data-primitive={row.token}>
+                    <th scope="row" class="py-2 text-start font-mono text-xs font-normal">
+                      {row.token}
+                    </th>
+                    <td class="py-2">
+                      <Swatch value={row.value} />
+                    </td>
+                    <td class="py-2 font-mono text-xs" data-roles={row.roles.length}>
+                      {row.roles.join(", ")}
+                    </td>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </table>
+        </div>
       </DocSection>
       <DocSection
         title="All tokens"
-        lead="Every colour in packages/ui/src/tokens.css, resolved in light and dark. Changes on the Rebrand page show here live."
+        lead="Every semantic token in packages/ui/src/tokens.css, resolved in each theme. Components use only these. Changes on the Rebrand page show here live."
       >
-        <table class="w-full border-collapse text-sm">
-          <caption class="sr-only">Colour tokens</caption>
-          <thead>
-            <tr class="border-b border-border text-muted-foreground">
-              <th scope="col" class="py-2 text-start font-medium">
-                Token
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Tailwind
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Light
-              </th>
-              <th scope="col" class="py-2 text-start font-medium">
-                Dark
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <For each={tokens()}>
-              {(row) => (
-                <tr class="border-b border-border">
-                  <th scope="row" class="py-2 text-start font-mono text-xs font-normal">
-                    {row.token}
-                  </th>
-                  <td class="py-2 font-mono text-xs text-muted-foreground">
-                    {row.utility ? `*-${row.utility}` : "—"}
-                  </td>
-                  <For each={row.values} keyed={false}>
-                    {(value, index) => (
-                      <td class="py-2">
-                        <Swatch token={row.token} scheme={SCHEMES[index]!} value={value()} />
-                      </td>
-                    )}
-                  </For>
-                </tr>
-              )}
-            </For>
-          </tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse text-sm">
+            <caption class="sr-only">Colour tokens</caption>
+            <thead>
+              <tr class="border-b border-border text-muted-foreground">
+                <th scope="col" class="py-2 text-start font-medium">
+                  Token
+                </th>
+                <th scope="col" class="py-2 text-start font-medium">
+                  Tailwind
+                </th>
+                <For each={themes}>
+                  {(theme) => (
+                    <th scope="col" class="py-2 text-start font-medium">
+                      {THEME_NAMES[theme]}
+                    </th>
+                  )}
+                </For>
+              </tr>
+            </thead>
+            <tbody>
+              <For each={tokens()}>
+                {(row) => (
+                  <tr class="border-b border-border">
+                    <th scope="row" class="py-2 text-start font-mono text-xs font-normal">
+                      {row.token}
+                    </th>
+                    <td class="py-2 font-mono text-xs text-muted-foreground">
+                      {row.utility ? `*-${row.utility}` : "—"}
+                    </td>
+                    <For each={row.values} keyed={false}>
+                      {(value) => (
+                        <td class="py-2">
+                          <Swatch value={value()} />
+                        </td>
+                      )}
+                    </For>
+                  </tr>
+                )}
+              </For>
+            </tbody>
+          </table>
+        </div>
       </DocSection>
     </div>
   )

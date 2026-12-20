@@ -39,11 +39,11 @@ test("the rebrand knobs restyle components live", async ({ page }) => {
   const save = page.getByRole("button", { name: "Save changes" })
   const before = await save.evaluate((el) => getComputedStyle(el).backgroundColor)
 
-  const hue = page.getByRole("slider", { name: "--brand-hue" })
-  await hue.focus()
+  const chroma = page.getByRole("slider", { name: "brand.chroma" })
+  await chroma.focus()
   await page.keyboard.press("PageUp")
 
-  await expect(page.locator("html")).toHaveAttribute("style", /--brand-hue/)
+  await expect(page.locator("html")).toHaveAttribute("style", /--brand-\d+/)
   await expect
     .poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor))
     .not.toBe(before)

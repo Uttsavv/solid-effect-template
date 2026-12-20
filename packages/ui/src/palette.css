@@ -1,0 +1,20 @@
+:root {
+  --neutral-0: oklch(1 0 0);
+  --neutral-50: oklch(0.985 0 0);
+  --neutral-100: oklch(0.97 0 0);
+  --neutral-200: oklch(0.922 0 0);
+  --neutral-300: oklch(0.72 0 0);
+  --neutral-400: oklch(0.62 0 0);
+  --neutral-500: oklch(0.52 0 0);
+  --neutral-600: oklch(0.45 0 0);
+  --neutral-800: oklch(0.269 0 0);
+  --neutral-850: oklch(0.205 0 0);
+  --neutral-900: oklch(0.145 0 0);
+  --neutral-1000: oklch(0 0 0);
+  --brand-200: oklch(0.922 0 0);
+  --brand-850: oklch(0.205 0 0);
+  --danger-300: oklch(0.72 0.174 27);
+  --danger-500: oklch(0.52 0.212 27);
+  --success-300: oklch(0.72 0.15 150);
+  --success-500: oklch(0.52 0.143 150);
+}

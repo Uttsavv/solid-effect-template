@@ -31,6 +31,8 @@
     "bench:size": "pnpm --filter @app/bench size",
     "check:comments": "node --experimental-strip-types scripts/comments.ts check",
     "check:boundaries": "node --experimental-strip-types scripts/boundaries.ts",
+    "check:colors": "node --experimental-strip-types scripts/colors.ts check",
+    "palette": "node --experimental-strip-types scripts/colors.ts write",
     "rename": "node --experimental-strip-types scripts/rename.ts",
     "comments:ratchet": "node --experimental-strip-types scripts/comments.ts ratchet",
     "comments:report": "node --experimental-strip-types scripts/comments.ts report"

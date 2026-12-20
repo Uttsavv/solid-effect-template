@@ -5,7 +5,7 @@ import { createEffect, Errored, Loading } from "solid-js"
 import { useI18n } from "../i18n/index.tsx"
 
 const navLink =
-  "inline-flex h-8 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
+  "inline-flex h-8 items-center rounded-md px-3 pointer-coarse:h-11 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
 
 function useFocusMainOnNavigate() {
   const location = useLocation()
@@ -28,8 +28,8 @@ export function Shell(props: { children?: JSX.Element }) {
       >
         {t("app.skipToContent")}
       </a>
-      <header class="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-        <div class="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
+      <header class="sticky top-0 z-40 pt-safe-0 border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+        <div class="mx-auto flex min-h-14 w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-safe-4 py-2 sm:px-safe-6">
           <nav aria-label={t("nav.label")} class="flex items-center gap-1">
             <a href="/" class={navLink}>
               {t("nav.home")}
@@ -54,7 +54,7 @@ export function Shell(props: { children?: JSX.Element }) {
       <main
         id="main"
         tabindex="-1"
-        class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 focus:outline-none sm:px-6 sm:py-14"
+        class="mx-auto w-full max-w-5xl flex-1 px-safe-4 pt-10 pb-safe-10 focus:outline-none sm:px-safe-6 sm:pt-14 sm:pb-safe-14"
       >
         <Errored
           fallback={(_error, reset) => (
@@ -63,7 +63,7 @@ export function Shell(props: { children?: JSX.Element }) {
               <p class="text-sm text-muted-foreground">{t("app.errorBody")}</p>
               <button
                 type="button"
-                class="mt-2 min-h-8 text-sm font-medium underline-offset-4 hover:underline"
+                class="mt-2 min-h-8 text-sm pointer-coarse:min-h-11 font-medium underline-offset-4 hover:underline"
                 onClick={reset}
               >
                 {t("app.retry")}
