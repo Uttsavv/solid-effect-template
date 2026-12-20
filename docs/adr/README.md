@@ -19,3 +19,4 @@ Template: copy `0000-template.md`.
 | 0009 | [Deep modules and tracer bullets](0009-design-principles.md) | Accepted |
 | 0010 | [Accessibility](0010-accessibility.md)                       | Accepted |
 | 0011 | [Internationalisation](0011-i18n.md)                         | Accepted |
+| 0012 | [Feature folders](0012-feature-folders.md)                   | Accepted |

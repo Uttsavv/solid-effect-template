@@ -5,6 +5,9 @@ pre-commit:
       glob: "*.{js,ts,tsx,json,jsonc,css}"
       run: pnpm biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
+    boundaries:
+      glob: "apps/*/src/**/*.{ts,tsx}"
+      run: pnpm check:boundaries
 pre-push:
   commands:
     typecheck:

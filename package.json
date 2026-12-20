@@ -24,6 +24,7 @@
     "prepare": "lefthook install || true",
     "bench:size": "pnpm --filter @app/bench size",
     "check:comments": "node --experimental-strip-types scripts/comments.ts check",
+    "check:boundaries": "node --experimental-strip-types scripts/boundaries.ts",
     "comments:ratchet": "node --experimental-strip-types scripts/comments.ts ratchet",
     "comments:report": "node --experimental-strip-types scripts/comments.ts report"
   },

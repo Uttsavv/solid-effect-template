@@ -1,21 +1,4 @@
-import { NoteLimits } from "@app/contract"
-import { z } from "zod"
-
-export const SignInForm = z.object({
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(1, "Enter your password"),
-})
-
-export const SignUpForm = z.object({
-  name: z.string().trim().min(1, "Enter your name").max(100),
-  email: z.email("Enter a valid email address"),
-  password: z.string().min(12, "Use at least 12 characters").max(128),
-})
-
-export const NoteForm = z.object({
-  title: z.string().trim().min(1, "Give the note a title").max(NoteLimits.titleMax),
-  body: z.string().max(NoteLimits.bodyMax).default(""),
-})
+import type { z } from "zod"
 
 export type FieldErrors = Partial<Record<string, string>>
 

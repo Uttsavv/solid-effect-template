@@ -1,10 +1,9 @@
 import { TextField } from "@app/ui"
-import { Title } from "@solidjs/meta"
 import { useNavigate } from "@solidjs/router"
 import { Button } from "@ui-sdk/solid/button"
 import { createSignal, For, Show } from "solid-js"
 import type { z } from "zod"
-import { type FieldErrors, focusFirstError, parseForm } from "../lib/forms.ts"
+import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
 
 type Field = {
   name: string
@@ -42,7 +41,6 @@ export function AuthForm<S extends z.ZodType>(props: {
 
   return (
     <section class="mx-auto flex w-full max-w-sm flex-col gap-6">
-      <Title>{props.title}</Title>
       <h1 class="text-2xl font-semibold tracking-tight">{props.title}</h1>
       <form
         method="post"
