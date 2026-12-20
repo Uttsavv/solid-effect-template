@@ -1,21 +1,61 @@
 import { ThemeToggle } from "@app/ui"
 import { Dynamic } from "@solidjs/web"
+import { Button } from "@ui-sdk/solid/button"
 import { Input } from "@ui-sdk/solid/input"
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/solid/segmented-control"
+import { Toggle } from "@ui-sdk/solid/toggle"
 import { createMemo, createSignal, Errored, For, onSettled, Show } from "solid-js"
+import { Annotator, NotesPanel } from "./annotate/Annotator.tsx"
+import { loadNotes, notes } from "./annotate/notes.ts"
 import { type Entry, entries, groups } from "./catalog.ts"
 
 const idFromHash = () => location.hash.replace(/^#\/?/, "") || (entries[0]?.id ?? "")
+
+const WIDTHS = { fill: undefined, tablet: 768, phone: 390 } as const
+type Width = keyof typeof WIDTHS
+type Ground = "plain" | "grid"
+type Canvas = { width: Width; ground: Ground }
+
+const CANVAS_KEY = "lab:canvas"
+const isWidth = (value: unknown): value is Width => typeof value === "string" && value in WIDTHS
+const isGround = (value: unknown): value is Ground => value === "plain" || value === "grid"
+
+const item = "min-h-8 px-2.5 text-[13px]"
 
 export function Lab() {
   const [current, setCurrent] = createSignal(idFromHash())
   const [filter, setFilter] = createSignal("")
   const [dir, setDir] = createSignal<"ltr" | "rtl">("ltr")
+  const [canvas, setCanvas] = createSignal<Canvas>({ width: "fill", ground: "plain" })
+  const [annotating, setAnnotating] = createSignal(false)
+  let search: HTMLInputElement | undefined
 
   onSettled(() => {
+    loadNotes()
+    try {
+      const stored = JSON.parse(localStorage.getItem(CANVAS_KEY) ?? "{}")
+      setCanvas({
+        width: isWidth(stored.width) ? stored.width : "fill",
+        ground: isGround(stored.ground) ? stored.ground : "plain",
+      })
+    } catch {
+      localStorage.removeItem(CANVAS_KEY)
+    }
     const sync = () => setCurrent(idFromHash())
+    const slash = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      const typing = target?.closest("input, textarea, select, [contenteditable]")
+      if (event.key === "/" && !typing && !event.metaKey && !event.ctrlKey) {
+        event.preventDefault()
+        search?.focus()
+      }
+    }
     window.addEventListener("hashchange", sync)
-    return () => window.removeEventListener("hashchange", sync)
+    window.addEventListener("keydown", slash)
+    return () => {
+      window.removeEventListener("hashchange", sync)
+      window.removeEventListener("keydown", slash)
+    }
   })
 
   const visible = createMemo(() => {
@@ -33,84 +73,211 @@ export function Lab() {
     document.documentElement.dir = next
   }
 
+  const updateCanvas = (patch: Partial<Canvas>) => {
+    const next = { ...canvas(), ...patch }
+    setCanvas(next)
+    localStorage.setItem(CANVAS_KEY, JSON.stringify(next))
+  }
+
+  const maxWidth = () => {
+    const px = WIDTHS[canvas().width]
+    return px ? `${px}px` : undefined
+  }
+
   return (
-    <div class="grid min-h-dvh grid-cols-[16rem_1fr]">
-      <aside class="sticky top-0 grid h-dvh content-start gap-4 overflow-y-auto border-e border-border bg-surface p-4">
-        <a href="#/" class="text-lg font-semibold text-fg no-underline">
-          Lab
-        </a>
-        <Input
-          type="search"
-          aria-label="Filter stories"
-          placeholder="Filter…"
-          value={filter()}
-          onValueChange={(value) => setFilter(value)}
-        />
-        <nav aria-label="Stories" class="grid gap-4">
-          <For each={visible()}>
+    <div
+      class="grid min-h-dvh grid-cols-[15rem_minmax(0,1fr)] data-[notes]:grid-cols-[15rem_minmax(0,1fr)_20rem]"
+      data-notes={annotating() ? "" : undefined}
+    >
+      <aside
+        data-lab-chrome
+        class="sticky top-0 grid h-dvh grid-rows-[auto_auto_1fr] gap-3 overflow-hidden border-e border-border bg-surface"
+      >
+        <div class="flex items-baseline justify-between px-4 pt-4">
+          <a href="#/" class="text-[15px] font-semibold tracking-tight text-fg no-underline">
+            Lab
+          </a>
+          <span class="text-xs text-muted-fg tabular-nums">{entries.length} stories</span>
+        </div>
+        <div class="relative px-3">
+          <Input
+            ref={(el: HTMLInputElement) => (search = el)}
+            type="search"
+            aria-label="Filter stories"
+            aria-keyshortcuts="/"
+            placeholder="Filter stories"
+            class="w-full pe-8"
+            value={filter()}
+            onValueChange={(value) => setFilter(value)}
+          />
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute end-5 top-1/2 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-[11px] text-muted-fg"
+          >
+            /
+          </span>
+        </div>
+        <nav aria-label="Stories" class="grid content-start gap-5 overflow-y-auto px-3 pb-6">
+          <For
+            each={visible()}
+            fallback={
+              <div class="grid justify-items-start gap-2 px-2 py-4 text-sm text-muted-fg">
+                <p>No stories match “{filter().trim()}”.</p>
+                <Button
+                  class="min-h-8"
+                  onClick={() => {
+                    setFilter("")
+                    search?.focus()
+                  }}
+                >
+                  Clear filter
+                </Button>
+              </div>
+            }
+          >
             {(section) => (
-              <div class="grid gap-1">
-                <p class="text-xs font-medium tracking-wide text-muted-fg uppercase">
+              <section class="grid gap-0.5" aria-labelledby={`group-${section.group}`}>
+                <h2
+                  id={`group-${section.group}`}
+                  class="px-2 pb-1 text-xs font-medium text-muted-fg"
+                >
                   {section.group}
-                </p>
-                <ul class="grid">
+                </h2>
+                <ul class="grid gap-px">
                   <For each={section.entries}>
-                    {(item) => (
+                    {(story) => (
                       <li>
                         <a
-                          href={`#/${item.id}`}
-                          aria-current={item.id === current() ? "page" : undefined}
-                          class="block rounded-sm px-2 py-1 text-sm text-fg no-underline hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
+                          href={`#/${story.id}`}
+                          aria-current={story.id === current() ? "page" : undefined}
+                          class="flex min-h-8 items-center justify-between rounded-md px-2 text-[13px] text-fg no-underline transition-colors hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
                         >
-                          {item.title}
+                          {story.title}
+                          <Show when={notes().some((n) => n.story === story.id)}>
+                            <span
+                              aria-hidden="true"
+                              class="size-1.5 shrink-0 rounded-full bg-primary"
+                            />
+                          </Show>
                         </a>
                       </li>
                     )}
                   </For>
                 </ul>
-              </div>
+              </section>
             )}
           </For>
         </nav>
       </aside>
+
       <div class="flex min-w-0 flex-col">
-        <header class="flex flex-wrap items-center justify-end gap-3 border-b border-border px-6 py-3">
+        <header
+          data-lab-chrome
+          class="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-bg/85 px-6 py-2.5 backdrop-blur"
+        >
           <SegmentedControl
-            aria-label="Direction"
-            value={dir()}
-            onValueChange={(value) => chooseDir(value === "rtl" ? "rtl" : "ltr")}
+            aria-label="Canvas width"
+            value={canvas().width}
+            onValueChange={(value) => isWidth(value) && updateCanvas({ width: value })}
           >
-            <SegmentedControlItem value="ltr" class="min-h-8 min-w-12">
-              LTR
+            <SegmentedControlItem value="fill" class={item}>
+              Fill
             </SegmentedControlItem>
-            <SegmentedControlItem value="rtl" class="min-h-8 min-w-12">
-              RTL
+            <SegmentedControlItem value="tablet" class={item}>
+              Tablet
+            </SegmentedControlItem>
+            <SegmentedControlItem value="phone" class={item}>
+              Phone
             </SegmentedControlItem>
           </SegmentedControl>
-          <ThemeToggle />
+          <SegmentedControl
+            aria-label="Canvas background"
+            value={canvas().ground}
+            onValueChange={(value) => isGround(value) && updateCanvas({ ground: value })}
+          >
+            <SegmentedControlItem value="plain" class={item}>
+              Plain
+            </SegmentedControlItem>
+            <SegmentedControlItem value="grid" class={item}>
+              Grid
+            </SegmentedControlItem>
+          </SegmentedControl>
+          <div class="ms-auto flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Toggle
+              class={`${item} gap-2`}
+              pressed={annotating()}
+              onPressedChange={(pressed: boolean) => setAnnotating(pressed)}
+            >
+              Annotate
+              <Show when={notes().length > 0}>
+                <span class="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-fg tabular-nums">
+                  {notes().length}
+                </span>
+              </Show>
+            </Toggle>
+            <SegmentedControl
+              aria-label="Direction"
+              value={dir()}
+              onValueChange={(value) => chooseDir(value === "rtl" ? "rtl" : "ltr")}
+            >
+              <SegmentedControlItem value="ltr" class={item}>
+                LTR
+              </SegmentedControlItem>
+              <SegmentedControlItem value="rtl" class={item}>
+                RTL
+              </SegmentedControlItem>
+            </SegmentedControl>
+            <ThemeToggle />
+          </div>
         </header>
-        <main class="grid content-start gap-6 p-6">
-          <Show when={entry()} fallback={<h1 class="text-2xl font-semibold">No story here</h1>}>
-            {(found) => (
-              <>
-                <hgroup class="grid gap-1">
-                  <p class="text-sm text-muted-fg">{found().group}</p>
-                  <h1 class="text-2xl font-semibold">{found().title}</h1>
-                </hgroup>
-                <Errored
-                  fallback={(error) => (
-                    <p role="alert" data-story-error class="text-destructive">
-                      This story failed to render: {String(error())}
+
+        <main
+          data-lab-canvas
+          data-ground={canvas().ground}
+          class="flex-1 px-6 py-8 data-[ground=grid]:bg-[radial-gradient(var(--ds-border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
+        >
+          <div
+            class="mx-auto grid content-start gap-8 transition-[max-width] duration-200 ease-out"
+            style={{ "max-width": maxWidth() ?? "72rem" }}
+          >
+            <Show
+              when={entry()}
+              fallback={<h1 class="text-2xl font-semibold tracking-tight">No story here</h1>}
+            >
+              {(found) => (
+                <>
+                  <hgroup class="grid gap-1.5">
+                    <h1 class="text-2xl font-semibold tracking-tight">{found().title}</h1>
+                    <p class="flex flex-wrap items-center gap-x-2 text-sm text-muted-fg">
+                      <span>{found().group}</span>
+                      <span aria-hidden="true">·</span>
+                      <code class="font-mono text-xs">{found().source}</code>
                     </p>
-                  )}
-                >
-                  <Dynamic component={found().view} />
-                </Errored>
-              </>
-            )}
-          </Show>
+                  </hgroup>
+                  <Errored
+                    fallback={(error) => (
+                      <p
+                        role="alert"
+                        data-story-error
+                        class="rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
+                      >
+                        This story failed to render: {String(error())}
+                      </p>
+                    )}
+                  >
+                    <Dynamic component={found().view} />
+                  </Errored>
+                </>
+              )}
+            </Show>
+          </div>
         </main>
       </div>
+
+      <Show when={annotating()}>
+        <NotesPanel entry={entry()} />
+      </Show>
+      <Annotator active={annotating()} entry={entry()} onExit={() => setAnnotating(false)} />
     </div>
   )
 }

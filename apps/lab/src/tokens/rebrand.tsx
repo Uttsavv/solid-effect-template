@@ -87,8 +87,8 @@ function Rebrand() {
         Colours page for contrast.
       </p>
       <div class="grid gap-6 lg:grid-cols-2">
-        <section class="grid content-start gap-5 rounded-lg border border-border bg-surface p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-fg uppercase">Knobs</h2>
+        <section class="grid content-start gap-5 rounded-xl border border-border bg-surface p-6">
+          <h2 class="text-sm font-medium">Knobs</h2>
           <For each={KNOBS}>
             {(knob) => (
               <KnobSlider
@@ -106,8 +106,8 @@ function Rebrand() {
           </div>
           <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{css()}</pre>
         </section>
-        <section class="grid content-start gap-4 rounded-lg border border-border bg-surface p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-fg uppercase">Preview</h2>
+        <section class="grid content-start gap-4 rounded-xl border border-border bg-surface p-6">
+          <h2 class="text-sm font-medium">Preview</h2>
           <div class="flex flex-wrap gap-3">
             <Button data-variant="solid">Save changes</Button>
             <Button>Cancel</Button>

@@ -1,7 +1,7 @@
 import type { Component } from "solid-js"
 
 export type Story = { group: string; title: string; view: Component }
-export type Entry = Story & { id: string }
+export type Entry = Story & { id: string; source: string }
 
 const GROUP_ORDER = ["Tokens", "App UI", "Actions", "Forms", "Overlays", "Feedback", "Display"]
 
@@ -17,7 +17,11 @@ const rank = (group: string) => {
 }
 
 export const entries: ReadonlyArray<Entry> = Object.entries(modules)
-  .map(([path, module]) => ({ ...module.default, id: idOf(path) }))
+  .map(([path, module]) => ({
+    ...module.default,
+    id: idOf(path),
+    source: path.replace(/^\.\//, "apps/lab/src/"),
+  }))
   .sort((a, b) => rank(a.group) - rank(b.group) || a.title.localeCompare(b.title))
 
 export const groups = (list: ReadonlyArray<Entry>) =>
