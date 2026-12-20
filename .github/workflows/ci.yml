@@ -42,7 +42,7 @@ jobs:
           --health-cmd "pg_isready -U app" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgres://app:app@localhost:5432/app
-      BETTER_AUTH_SECRET: 0000000000000000000000000000000000000000000000000000000000000000
+      BETTER_AUTH_SECRET: "0000000000000000000000000000000000000000000000000000000000000000"
       PUBLIC_URL: http://localhost:5173
       NODE_ENV: production
     steps:
@@ -97,9 +97,9 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - run: docker build -f infra/docker/api.Dockerfile -t app-api .
       - run: docker build -f infra/docker/web.Dockerfile -t app-web .
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           { image-ref: app-api, severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true }
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           { image-ref: app-web, severity: "CRITICAL,HIGH", exit-code: "1", ignore-unfixed: true }
