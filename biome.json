@@ -9,6 +9,7 @@
     "includes": [
       "**",
       "!**/drizzle/meta",
+      "!.changeset",
       "!**/solid-env.d.ts",
       "!**/dist",
       "!**/test-results",
