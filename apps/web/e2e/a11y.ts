@@ -16,7 +16,14 @@ const scan = async (page: Page) => {
   )
 }
 
+const primaryActions = (page: Page) =>
+  page
+    .locator(".cn-button-variant-default, [data-slot=button][data-variant=solid]")
+    .filter({ visible: true })
+    .allInnerTexts()
+
 export const expectAccessible = async (page: Page) => {
+  expect((await primaryActions(page)).length, "one primary action per view").toBeLessThanOrEqual(1)
   const found: Record<string, Array<string>> = {}
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme })

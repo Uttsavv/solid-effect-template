@@ -28,8 +28,8 @@ React, so it does not belong in a Solid app.
 - The default palette is solid-ui's neutral preset (style nova). Two values
   differ for accessibility: `--input` is darker than shadcn's so input edges
   reach 3:1 against the page, and `--destructive` is darker in light mode so
-  text on it reaches 4.5:1. `--brand-hue/chroma` and `--neutral-hue/chroma`
-  still drive the palette; chroma 0 gives shadcn's neutral greys.
+  text on it reaches 4.5:1. Brand and neutral hue and chroma in
+  `palette.ts` drive the generated ramps; chroma 0 gives shadcn's neutral greys.
 - solid-ui components live in `packages/ui/src/components` (Button, Card,
   Input) with the matching nova rules in `packages/ui/src/solid-ui.css`, scoped
   under `.style-nova` on `<body>`. `TextField` keeps ui-sdk's `Field` for the

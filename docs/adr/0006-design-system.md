@@ -5,9 +5,9 @@ Date: 2026-12-20
 
 ## Decision
 
-- `packages/ui/src/tokens.css` is the one place to rebrand. Change
-  `--brand-hue`, `--brand-chroma`, `--neutral-hue`, `--radius`, `--density`
-  and the font stacks; every colour is derived in OKLCH with `light-dark()`.
+- Rebrand in `packages/ui/src/palette.ts` (hue and chroma, generated into OKLCH
+  ramps by `pnpm palette`) and `tokens.css` (roles, `--radius`, `--density`,
+  font stacks). See the colour rules in `docs/design-system.md`.
 - Tokens feed both Tailwind (`@theme inline` exposes `bg-primary`,
   `text-muted-fg`, `rounded-md` and so on) and ui-sdk (`--ui-*` variables), so
   utility classes and components always agree.

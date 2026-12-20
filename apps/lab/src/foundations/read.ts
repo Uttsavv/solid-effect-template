@@ -1,26 +1,38 @@
+import paletteCss from "@app/ui/palette.css?raw"
 import stylesCss from "@app/ui/styles.css?raw"
 import tokensCss from "@app/ui/tokens.css?raw"
 import { createSignal, onSettled } from "solid-js"
 
-export type Scheme = "light" | "dark"
+export const themes = ["light", "dark", "darker"] as const
+
+export type Theme = (typeof themes)[number]
 
 const unique = (matches: Iterable<RegExpMatchArray>) => [...new Set([...matches].map((m) => m[1]!))]
 
 export const colorTokens = unique(
-  tokensCss.matchAll(/^\s*(--(?!ui-|brand-|neutral-|font-|text-|radius|density)[\w-]+)\s*:/gm),
+  tokensCss.matchAll(/^\s*(--(?!ui-|font-|text-|radius|density|touch-)[\w-]+)\s*:/gm),
 )
+
+export const primitiveTokens = unique(paletteCss.matchAll(/^\s*(--[\w-]+)\s*:/gm))
+
+export const rolesOf = (primitive: string) =>
+  unique(tokensCss.matchAll(new RegExp(`^\\s*(--[\\w-]+)\\s*:[^;]*var\\(${primitive}\\)`, "gm")))
 
 export const utilityOf = new Map(
   [...stylesCss.matchAll(/--color-([\w-]+):\s*var\((--[\w-]+)\)/g)].map((m) => [m[2]!, m[1]!]),
 )
 
-export const resolveColor = (value: string, scheme: Scheme) => {
+export const resolveColor = (value: string, theme: Theme) => {
+  const html = document.documentElement
+  const previous = html.getAttribute("data-theme")
+  html.setAttribute("data-theme", theme)
   const probe = document.createElement("div")
-  probe.style.colorScheme = scheme
   probe.style.backgroundColor = value
   document.body.append(probe)
   const resolved = getComputedStyle(probe).backgroundColor
   probe.remove()
+  if (previous === null) html.removeAttribute("data-theme")
+  else html.setAttribute("data-theme", previous)
   return resolved
 }
 

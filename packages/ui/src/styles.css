@@ -1,9 +1,11 @@
 @import "@ui-sdk/core/layer.css";
 @layer base, components, utilities;
+@import "./palette.css";
 @import "./tokens.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
 @import "./solid-ui.css";
+@import "./responsive.css";
 
 @source "./";
 
@@ -21,6 +23,15 @@
       @slot;
     }
   }
+}
+
+@theme {
+  --color-*: initial;
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
 }
 
 @theme inline {
@@ -43,6 +54,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -79,6 +91,19 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@utility pt-safe-* {
+  padding-top: max(--spacing(--value(integer)), env(safe-area-inset-top));
+}
+
+@utility pb-safe-* {
+  padding-bottom: max(--spacing(--value(integer)), env(safe-area-inset-bottom));
+}
+
+@utility px-safe-* {
+  padding-left: max(--spacing(--value(integer)), env(safe-area-inset-left));
+  padding-right: max(--spacing(--value(integer)), env(safe-area-inset-right));
 }
 
 @layer components {

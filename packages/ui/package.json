@@ -12,7 +12,9 @@
       "default": "./src/index.ts"
     },
     "./styles.css": "./src/styles.css",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./palette.css": "./src/palette.css",
+    "./palette": "./src/palette.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
@@ -25,12 +27,14 @@
     "@ui-sdk/core": "catalog:",
     "@ui-sdk/solid": "catalog:",
     "class-variance-authority": "catalog:",
+    "culori": "catalog:",
     "clsx": "catalog:",
     "tailwind-merge": "catalog:"
   },
   "devDependencies": {
     "@app/tsconfig": "workspace:*",
     "@solidjs/web": "catalog:",
+    "@types/culori": "catalog:",
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:"
