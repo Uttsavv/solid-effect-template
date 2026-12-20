@@ -54,7 +54,9 @@ test("the rebrand knobs restyle components live", async ({ page }) => {
 
 test("the filter narrows the story list", async ({ page }) => {
   await page.goto("/")
-  await page.getByRole("searchbox", { name: "Filter stories" }).fill("dialog")
+  const filter = page.getByRole("searchbox", { name: "Filter stories" })
+  expect((await filter.boundingBox())?.height).toBeGreaterThanOrEqual(30)
+  await filter.fill("dialog")
   const links = page.getByRole("navigation", { name: "Stories" }).getByRole("link")
   await expect(links).toHaveText(["Alert dialog", "Dialog"])
 })

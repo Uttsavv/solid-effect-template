@@ -35,8 +35,8 @@ export function Lab() {
 
   return (
     <div class="grid min-h-dvh grid-cols-[16rem_1fr]">
-      <aside class="sticky top-0 flex h-dvh flex-col gap-4 overflow-y-auto border-e border-border bg-surface p-4">
-        <a href="#/" class="text-lg font-semibold text-fg">
+      <aside class="sticky top-0 grid h-dvh content-start gap-4 overflow-y-auto border-e border-border bg-surface p-4">
+        <a href="#/" class="text-lg font-semibold text-fg no-underline">
           Lab
         </a>
         <Input
