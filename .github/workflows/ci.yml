@@ -89,9 +89,10 @@ jobs:
       - if: steps.browsers.outputs.cache-hit == 'true'
         run: pnpm --filter @app/web exec playwright install-deps chromium
       - run: pnpm --filter @app/api build && pnpm --filter @app/web build
+        env: { VITE_ANALYTICS: api }
       - run: node apps/api/dist/migrate.js
       - run: node apps/api/dist/main.js &
-        env: { NODE_ENV: test }
+        env: { NODE_ENV: test, FEATURE_FLAGS: notesSearch=on }
       - run: pnpm --filter @app/web exec vite preview &
       - name: Wait for servers
         run: |

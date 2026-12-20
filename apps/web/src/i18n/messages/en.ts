@@ -50,6 +50,8 @@ export const en = {
     saving: "Saving…",
     added: "Note added: {title}",
     deleted: "Note deleted: {title}",
+    search: "Search notes",
+    noMatches: "No notes match your search.",
     count: { one: "{count} note", other: "{count} notes" },
     titleLabel: "Title",
     bodyLabel: "Body",

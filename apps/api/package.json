@@ -17,6 +17,8 @@
   "dependencies": {
     "@app/contract": "workspace:*",
     "@effect/platform-node": "catalog:",
+    "@openfeature/core": "catalog:",
+    "@openfeature/server-sdk": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "effect": "catalog:",

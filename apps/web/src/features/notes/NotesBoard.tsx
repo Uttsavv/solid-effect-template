@@ -14,8 +14,10 @@ import {
 } from "solid-js"
 import { useI18n } from "../../i18n/index.tsx"
 import { api } from "../../lib/api.ts"
+import { Feature, useFlag } from "../../lib/flags.tsx"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
 import { getCurrentUser, signOutAndLeave } from "../auth/index.ts"
+import { NoteSearch } from "./NoteSearch.tsx"
 import { getNotes, type NoteView } from "./queries.ts"
 
 const isSaved = (id: NoteView["id"]): id is NoteId => !id.startsWith("pending-")
@@ -30,6 +32,13 @@ export function NotesBoard() {
   const [status, setStatus] = createSignal("")
   let listHeading: HTMLHeadingElement | undefined
   let list: HTMLUListElement | undefined
+  const [search, setSearch] = createSignal("")
+  const layout = useFlag("notesLayout")
+  const visible = createMemo(() => {
+    const needle = search().trim().toLowerCase()
+    if (!needle) return notes
+    return notes.filter((note) => `${note.title} ${note.body}`.toLowerCase().includes(needle))
+  })
 
   const addNote = action(function* (input: CreateNote) {
     setSaving(true)
@@ -135,6 +144,10 @@ export function NotesBoard() {
         {status()}
       </p>
 
+      <Feature flag="notesSearch">
+        <NoteSearch onSearch={setSearch} />
+      </Feature>
+
       <section aria-labelledby="notes-heading" class="flex flex-col gap-3">
         <h2
           id="notes-heading"
@@ -151,9 +164,18 @@ export function NotesBoard() {
             ref={(el) => {
               list = el
             }}
-            class="flex flex-col gap-2"
+            class={
+              layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
+            }
           >
-            <For each={notes} fallback={<li class="text-muted-fg">{t("notes.empty")}</li>}>
+            <For
+              each={visible()}
+              fallback={
+                <li class="text-muted-fg">
+                  {t(notes.length > 0 ? "notes.noMatches" : "notes.empty")}
+                </li>
+              }
+            >
               {(note, index) => (
                 <li
                   class={[

@@ -20,6 +20,7 @@ export const testConfig = (overrides: Partial<AppConfig["Service"]> = {}) =>
       maxBodyBytes: 64 * 1024,
       otlpEndpoint: undefined,
       apiDocs: false,
+      flagOverrides: {},
       ...overrides,
     }),
   )

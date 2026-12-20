@@ -3,10 +3,12 @@ import { afterAll, describe, expect, it } from "@effect/vitest"
 import { Effect, Layer, Logger, Option, References } from "effect"
 import { HttpRouter, HttpServer, type HttpServerRequest } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
+import { Viewer } from "../src/auth/Viewer.ts"
 import { Database, DatabaseError } from "../src/db/Database.ts"
+import { FeatureFlags } from "../src/flags/FeatureFlags.ts"
 import { clientIp } from "../src/http/ClientIp.ts"
 import { EdgeGuardLive, EdgeMiddleware, NotFoundRoute, RateLimiterLive } from "../src/http/Edge.ts"
-import { MeLive, SystemLive } from "../src/http/Handlers.ts"
+import { FeaturesLive, MeLive, SystemLive } from "../src/http/Handlers.ts"
 import { Notes } from "../src/notes/Notes.ts"
 import { NotesLive } from "../src/notes/NotesHttp.ts"
 import { alice, SignedInAs, testConfig } from "./support.ts"
@@ -37,9 +39,9 @@ const makeApp = (options: { rateLimit?: number; databaseUp?: boolean } = {}) => 
     }),
   )
   const api = HttpApiBuilder.layer(Api).pipe(
-    Layer.provide([SystemLive, MeLive, NotesLive]),
+    Layer.provide([SystemLive, MeLive, NotesLive, FeaturesLive]),
     Layer.provide([SignedInAs(alice), EdgeGuardLive]),
-    Layer.provide(Notes.layerMemory),
+    Layer.provide([Notes.layerMemory, FeatureFlags.layerFixed({}), Viewer.layerFixed(alice)]),
   )
   const crash = HttpRouter.add(
     "GET",

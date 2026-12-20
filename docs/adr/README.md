@@ -20,4 +20,5 @@ Template: copy `0000-template.md`.
 | 0010 | [Accessibility](0010-accessibility.md)                            | Amended  |
 | 0011 | [Internationalisation](0011-i18n.md)                              | Accepted |
 | 0012 | [Feature folders](0012-feature-folders.md)                        | Accepted |
+| 0013 | [Feature flags and usage](0013-feature-flags.md)                  | Accepted |
 | 0014 | [Hardening after the first full review](0014-review-hardening.md) | Accepted |
