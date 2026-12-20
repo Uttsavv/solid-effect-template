@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import { expectAccessible } from "./a11y.ts"
 
 test("sign up, add notes, delete one, keep focus and announce changes", async ({ page }) => {
@@ -37,6 +37,16 @@ test("sign up, add notes, delete one, keep focus and announce changes", async ({
   await expect(page.getByRole("heading", { level: 3, name: "Tracer bullet" })).toBeVisible()
 
   await page.getByRole("button", { name: "Delete Tracer bullet" }).click()
+  const confirm = page.getByRole("alertdialog", { name: "Delete “Tracer bullet”?" })
+  await expect(confirm).toBeVisible()
+  await expectAccessible(page)
+  await page.keyboard.press("Escape")
+  await expect(confirm).toBeHidden()
+  await expect(page.getByRole("heading", { level: 3, name: "Tracer bullet" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Delete Tracer bullet" })).toBeFocused()
+
+  await page.getByRole("button", { name: "Delete Tracer bullet" }).click()
+  await confirm.getByRole("button", { name: "Delete" }).click()
   await expect(page.getByRole("heading", { level: 3, name: "Tracer bullet" })).toHaveCount(0)
   await expect(page.getByRole("button", { name: "Delete First note" })).toBeFocused()
   await expect(
@@ -44,14 +54,108 @@ test("sign up, add notes, delete one, keep focus and announce changes", async ({
   ).toBeAttached()
 
   await page.getByRole("button", { name: "Delete First note" }).click()
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click()
   await expect(page.getByText("No notes yet.")).toBeVisible()
   await expect(page.getByRole("heading", { level: 2, name: "Your notes" })).toBeFocused()
   expect(cspViolations).toEqual([])
 })
 
-test("signed-out visitors are sent to sign in", async ({ page }) => {
+const signUp = async (page: Page, name: string) => {
+  await page.goto("/signup")
+  await page.getByLabel("Name").fill(name)
+  await page
+    .getByLabel("Email")
+    .fill(`${name.toLowerCase()}-${Date.now()}-${Math.random()}@example.com`)
+  await page.getByLabel("Password").fill("a-very-long-password")
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page).toHaveURL(/\/notes$/)
+}
+
+test("edit a note in place, with Escape to cancel", async ({ page }) => {
+  await signUp(page, "Editor")
+  await page.getByLabel("Title").fill("Draft")
+  await page.getByLabel("Body").fill("first take")
+  await page.getByRole("button", { name: "Add note" }).click()
+  await expect(page.getByRole("heading", { level: 3, name: "Draft" })).toBeVisible()
+
+  await page.getByRole("button", { name: "Edit Draft" }).click()
+  const editor = page.getByRole("form", { name: "Edit note" })
+  await expect(editor.getByLabel("Title")).toBeFocused()
+  await expect(editor.getByLabel("Title")).toHaveValue("Draft")
+  await expectAccessible(page)
+  await page.keyboard.press("Escape")
+  await expect(editor).toBeHidden()
+  await expect(page.getByRole("button", { name: "Edit Draft" })).toBeFocused()
+
+  await page.getByRole("button", { name: "Edit Draft" }).click()
+  await editor.getByLabel("Title").fill("")
+  await editor.getByRole("button", { name: "Save" }).click()
+  await expect(editor.getByLabel("Title")).toBeFocused()
+  await expect(editor.getByLabel("Title")).toHaveAttribute("aria-invalid", "true")
+
+  await editor.getByLabel("Title").fill("Final")
+  await editor.getByLabel("Body").fill("second take")
+  await editor.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByRole("heading", { level: 3, name: "Final" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Edit Final" })).toBeFocused()
+  await expect(page.getByRole("status").filter({ hasText: "Note saved: Final" })).toBeAttached()
+
+  await page.reload()
+  await expect(page.getByRole("heading", { level: 3, name: "Final" })).toBeVisible()
+  await expect(page.getByText("second take")).toBeVisible()
+})
+
+test("signed-out visitors are sent to sign in with a reason", async ({ page }) => {
   await page.goto("/notes")
+  await expect(page).toHaveURL(/\/login\?reason=required$/)
+  await expect(page.getByText("Sign in to see your notes.")).toBeVisible()
+})
+
+test("an ended session sends the next change to sign in", async ({ page, context }) => {
+  await signUp(page, "Expired")
+  const other = await context.newPage()
+  await other.goto("/notes")
+  await other.getByRole("button", { name: "Sign out" }).click()
+  await expect(other).toHaveURL(/\/login$/)
+
+  await page.getByLabel("Title").fill("Too late")
+  await page.getByRole("button", { name: "Add note" }).click()
+  await expect(page).toHaveURL(/\/login\?reason=ended$/)
+  await expect(page.getByText("Your session ended. Sign in again to continue.")).toBeVisible()
+})
+
+test("signed in, home links to your notes and the auth pages step aside", async ({ page }) => {
+  await signUp(page, "Returning")
+  await page.goto("/")
+  await expect(page.getByText("You're signed in as Returning.")).toBeVisible()
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0)
+  await page.getByRole("link", { name: "Go to your notes" }).click()
+  await expect(page).toHaveURL(/\/notes$/)
+
+  for (const path of ["/login", "/signup"]) {
+    await page.goto(path)
+    await expect(page).toHaveURL(/\/notes$/)
+  }
+})
+
+test("a form sent before the page is ready keeps what was typed", async ({ page }) => {
+  let release = () => {}
+  const ready = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(/\.(js|mjs|ts|tsx)(\?|$)/, async (route) => {
+    await ready
+    await route.continue()
+  })
+  await page.goto("/login", { waitUntil: "commit" })
+  await page.getByLabel("Email").fill("early@example.com")
+  await page.getByLabel("Password").fill("early-password-123")
+  await page.getByLabel("Password").press("Enter")
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeDisabled()
+  release()
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled()
   await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByLabel("Email")).toHaveValue("early@example.com")
 })
 
 test("pages carry a nonce-based CSP with violation reporting", async ({ request }) => {

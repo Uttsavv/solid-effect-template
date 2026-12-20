@@ -29,7 +29,7 @@ const DOCS_CSP = [
   "script-src 'unsafe-inline'",
   "style-src 'unsafe-inline'",
   "img-src 'self' data:",
-  "font-src 'self' data: https://fonts.scalar.com",
+  "font-src 'self' data:",
   "connect-src 'self'",
   "frame-ancestors 'none'",
   "base-uri 'none'",

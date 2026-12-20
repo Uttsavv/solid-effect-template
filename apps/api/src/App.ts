@@ -21,7 +21,12 @@ export const ApiRoutes = HttpApiBuilder.layer(Api).pipe(
 
 export const DocsRoute = Layer.unwrap(
   Effect.map(Effect.service(HttpConfig), (config) =>
-    config.apiDocs ? HttpApiScalar.layer(Api, { path: "/api/docs" }) : Layer.empty,
+    config.apiDocs
+      ? HttpApiScalar.layer(Api, {
+          path: "/api/docs",
+          scalar: { agent: { disabled: true }, withDefaultFonts: false },
+        })
+      : Layer.empty,
   ),
 )
 
