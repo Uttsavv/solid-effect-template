@@ -1,0 +1,183 @@
+:root {
+  --duration-press: 160ms;
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-slow: 250ms;
+  --duration-exit: 120ms;
+  --duration-shimmer: 1.6s;
+
+  --motion-press-scale: 0.97;
+  --motion-popup-scale: 0.97;
+  --motion-dialog-scale: 0.96;
+  --motion-toast-offset: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press-scale: 1;
+    --motion-popup-scale: 1;
+    --motion-dialog-scale: 1;
+    --motion-toast-offset: 0px;
+  }
+}
+
+@keyframes shimmer-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes shimmer-text {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+@layer components {
+  :is(
+    [data-slot="popover-content"],
+    [data-slot="hover-card-content"],
+    [data-slot="menu-content"],
+    [data-slot="select-content"],
+    [data-slot="combobox-content"],
+    [data-slot="autocomplete-content"],
+    [data-slot="trigger-menu-content"],
+    [data-slot="tooltip-content"]
+  ):not([data-presentation="sheet"]) {
+    transform-origin: var(--transform-origin);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: var(--motion-popup-scale);
+    }
+
+    &[data-ending-style] {
+      transition-duration: var(--duration-exit);
+    }
+  }
+
+  [data-slot="tooltip-content"][data-instant] {
+    transition: none;
+  }
+
+  :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]):not(
+    [data-presentation="sheet"]
+  ) {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      scale var(--duration-slow) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: var(--motion-dialog-scale);
+    }
+
+    &[data-ending-style] {
+      transition-duration: var(--duration-fast);
+    }
+  }
+
+  :is([data-slot="dialog-backdrop"], [data-slot="alert-dialog-backdrop"]) {
+    transition: opacity var(--duration-base) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+
+  :is([data-slot="accordion-panel"], [data-slot="collapsible-panel"]) {
+    overflow: hidden;
+    transition: height var(--duration-base) var(--ease-out);
+
+    &[data-slot="accordion-panel"] {
+      height: var(--accordion-panel-height);
+    }
+
+    &[data-slot="collapsible-panel"] {
+      height: var(--collapsible-panel-height);
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+    }
+  }
+
+  [data-slot="toast"] {
+    transition:
+      opacity var(--duration-slow) var(--ease-out),
+      translate var(--duration-slow) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+
+    &[data-starting-style] {
+      translate: 0 var(--motion-toast-offset);
+    }
+
+    &[data-swiping] {
+      transition: none;
+    }
+  }
+
+  [data-slot="toast-region"][data-side="top"] [data-slot="toast"][data-starting-style] {
+    translate: 0 calc(var(--motion-toast-offset) * -1);
+  }
+
+  .cn-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--skeleton);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+      translate: -100% 0;
+      animation: shimmer-sweep var(--duration-shimmer) linear infinite;
+    }
+  }
+
+  .cn-shimmer {
+    color: var(--muted-foreground);
+    background-image: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--muted-foreground) 40%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 60%,
+      var(--muted-foreground) 100%
+    );
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-text var(--duration-shimmer) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-slot="accordion-panel"], [data-slot="collapsible-panel"]) {
+      transition: none;
+    }
+
+    .cn-skeleton::after {
+      animation: none;
+      opacity: 0;
+    }
+
+    .cn-shimmer {
+      animation: none;
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+}

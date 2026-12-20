@@ -39,8 +39,23 @@ components are source files in the repo, not a dependency.
 - **Links.** No underline by default. Nav links mark the current page with
   `aria-current="page"`, a filled background and a heavier weight, so colour
   is never the only cue.
-- The axe helper waits for running CSS transitions before it scans, so a
-  theme switch is checked in its settled state.
+- **Motion.** CSS transitions only, no animation library. They key off
+  ui-sdk's `data-starting-style` and `data-ending-style` by `data-slot`, so
+  every ui-sdk component animates without wrappers and exits finish before
+  unmount. Durations are tokens in `motion.css`, at most 250ms, exits 120ms,
+  always `ease-out` for enter and exit. Tabs panels and switch thumbs do not
+  animate because they change often and the change is already clear. Sheets
+  keep ui-sdk's own motion.
+- **Reduced motion through tokens, not a global override.** The `--motion-*`
+  scale and offset tokens collapse, so motion becomes a fade and loops stop.
+  Custom animation must read those tokens or add a `motion-reduce:` variant.
+- **Loading.** `Skeleton` is token-coloured, `aria-hidden`, sized like the
+  real content, with a compositor-only sweep; the group is announced by one
+  `role="status"`. `Shimmer` animates `background-position` on clipped text
+  and keeps `color` at `--muted-foreground`, so contrast holds on every frame.
+- The axe helper waits for running CSS transitions and finite animations
+  (not looping skeletons) before it scans, so a theme switch is checked in its
+  settled state.
 
 How-to, components and rules live in `docs/design-system.md`. New design
 rules go there as sections, not as new records.
