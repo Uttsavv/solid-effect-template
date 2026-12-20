@@ -1,10 +1,8 @@
 import { Api } from "@app/contract"
 import { getRequestEvent, isServer } from "@solidjs/web"
-import { Cause, Effect, Exit } from "effect"
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
+import { Cause, Context, Effect, Exit, Predicate } from "effect"
+import { Cookies, FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http"
 import { HttpApiClient } from "effect/http-api"
-
-type TaggedFailure = { readonly _tag: string; readonly message?: string }
 
 export class ApiError extends Error {
   constructor(
@@ -15,42 +13,113 @@ export class ApiError extends Error {
   }
 }
 
-const forwardedHeaders = ["cookie", "x-forwarded-for", "user-agent", "accept-language"] as const
+type Call = {
+  readonly headers: Record<string, string>
+  readonly onSetCookie: (values: ReadonlyArray<string>) => void
+}
 
-const socketAddress = (nativeEvent: unknown) =>
-  (nativeEvent as { socket?: { remoteAddress?: string } } | undefined)?.socket?.remoteAddress
+const CurrentCall = Context.Reference<Call>("app/web/CurrentCall", {
+  defaultValue: () => ({ headers: {}, onSetCookie: () => {} }),
+})
 
-const requestContext = (): { baseUrl: string; headers: Record<string, string> } => {
-  if (!isServer) return { baseUrl: window.location.origin, headers: {} }
-  const event = getRequestEvent() as
-    | (ReturnType<typeof getRequestEvent> & { nativeEvent?: unknown })
-    | undefined
+const forwardedHeaders = [
+  "cookie",
+  "x-forwarded-for",
+  "user-agent",
+  "accept-language",
+  "x-request-id",
+  "traceparent",
+  "tracestate",
+] as const
+
+const SERVER_TIMEOUT = "5 seconds"
+const BROWSER_TIMEOUT = "15 seconds"
+
+type ServerEvent = NonNullable<ReturnType<typeof getRequestEvent>> & {
+  nativeEvent?: { socket?: { remoteAddress?: string } }
+  response?: { headers: Headers; committed?: boolean }
+}
+
+const serverCall = (event: ServerEvent | undefined): Call => {
   const headers: Record<string, string> = {}
   for (const name of forwardedHeaders) {
     const value = event?.request.headers.get(name)
     if (value) headers[name] = value
   }
-  const ip = socketAddress(event?.nativeEvent)
+  const ip = event?.nativeEvent?.socket?.remoteAddress
   if (!headers["x-forwarded-for"] && ip) headers["x-forwarded-for"] = ip
-  return { baseUrl: event?.locals.apiOrigin ?? "http://localhost:3000", headers }
+  return {
+    headers,
+    onSetCookie: (values) => {
+      const response = event?.response
+      if (!response || response.committed) return
+      for (const value of values) response.headers.append("set-cookie", value)
+    },
+  }
 }
 
-const toApiError = (cause: Cause.Cause<unknown>) => {
-  const error = Cause.squash(cause) as Partial<TaggedFailure> | undefined
-  const tag = typeof error?._tag === "string" ? error._tag : "UnknownError"
-  return new ApiError(tag, typeof error?.message === "string" ? error.message : tag)
-}
-
-export const api = async <A, E>(
-  call: (client: HttpApiClient.ForApi<typeof Api>) => Effect.Effect<A, E>,
-): Promise<A> => {
-  const { baseUrl, headers } = requestContext()
-  const program = HttpApiClient.make(Api, {
+const makeClient = (baseUrl: string) =>
+  HttpApiClient.make(Api, {
     baseUrl,
     transformClient: (client) =>
-      client.pipe(HttpClient.mapRequest(HttpClientRequest.setHeaders(headers))),
-  }).pipe(Effect.flatMap(call), Effect.provide(FetchHttpClient.layer))
-  const exit = await Effect.runPromiseExit(program)
+      client.pipe(
+        HttpClient.mapRequestEffect((request) =>
+          Effect.map(Effect.service(CurrentCall), (call) =>
+            HttpClientRequest.setHeaders(request, call.headers),
+          ),
+        ),
+        HttpClient.tap((response) =>
+          Effect.flatMap(Effect.service(CurrentCall), (call) =>
+            Effect.sync(() => {
+              const values = Cookies.toSetCookieHeaders(response.cookies)
+              if (values.length > 0) call.onSetCookie(values)
+            }),
+          ),
+        ),
+      ),
+  }).pipe(Effect.provide(FetchHttpClient.layer))
+
+type Client = Effect.Success<ReturnType<typeof makeClient>>
+
+const clients = new Map<string, Promise<Client>>()
+
+const clientFor = (baseUrl: string) => {
+  let client = clients.get(baseUrl)
+  if (!client) {
+    client = Effect.runPromise(makeClient(baseUrl))
+    clients.set(baseUrl, client)
+  }
+  return client
+}
+
+const tagOf = (error: unknown) =>
+  Predicate.hasProperty(error, "_tag") && Predicate.isString(error._tag) ? error._tag : undefined
+
+const messageOf = (error: unknown) =>
+  Predicate.hasProperty(error, "message") && Predicate.isString(error.message)
+    ? error.message
+    : undefined
+
+const toApiError = (cause: Cause.Cause<unknown>) => {
+  const error = Cause.squash(cause)
+  const tag = tagOf(error) ?? "UnknownError"
+  return new ApiError(tag, messageOf(error) ?? tag)
+}
+
+export const api = async <A, E>(call: (client: Client) => Effect.Effect<A, E>): Promise<A> => {
+  const event = isServer ? (getRequestEvent() as ServerEvent | undefined) : undefined
+  const baseUrl = isServer
+    ? (event?.locals.apiOrigin ?? "http://localhost:3000")
+    : window.location.origin
+  const client = await clientFor(baseUrl)
+  const program = call(client).pipe(
+    Effect.timeout(isServer ? SERVER_TIMEOUT : BROWSER_TIMEOUT),
+    Effect.provideService(CurrentCall, isServer ? serverCall(event) : CurrentCall.defaultValue()),
+  )
+  const exit = await Effect.runPromiseExit(
+    program,
+    event?.request.signal ? { signal: event.request.signal } : undefined,
+  )
   if (Exit.isSuccess(exit)) return exit.value
   throw toApiError(exit.cause)
 }

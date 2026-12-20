@@ -10,7 +10,15 @@ export const en = {
   },
   nav: { label: "Main", home: "Home", notes: "Notes" },
   theme: { label: "Theme", system: "Auto", light: "Light", dark: "Dark" },
-  home: { title: "Home" },
+  home: {
+    title: "Solid 2 + Effect",
+    intro:
+      "Server-rendered with Solid 2, backed by a typed Effect API. This line was fetched on the server during render: API version {version}.",
+    apiUnavailable:
+      "Server-rendered with Solid 2, backed by a typed Effect API. The API is not reachable right now.",
+    signUp: "Create an account",
+    signIn: "Sign in",
+  },
   auth: {
     signInTitle: "Sign in",
     signUpTitle: "Create an account",
@@ -23,11 +31,25 @@ export const en = {
     createOne: "Create one",
     haveAccount: "Already have an account?",
     signOut: "Sign out",
+    passwordHint: "At least {min} characters",
+    failed: "Couldn't sign you in. Check your details and try again.",
+  },
+  validation: {
+    name: "Enter your name (up to {max} characters)",
+    email: "Enter a valid email address",
+    password: "Enter your password",
+    newPassword: "Use {min} to {max} characters",
+    noteTitle: "Give the note a title (up to {max} characters)",
+    noteBody: "Keep the body under {max} characters",
   },
   notes: {
     title: "{name}'s notes",
     pageTitle: "Notes",
     empty: "No notes yet.",
+    listLabel: "Your notes",
+    saving: "Saving…",
+    added: "Note added: {title}",
+    deleted: "Note deleted: {title}",
     count: { one: "{count} note", other: "{count} notes" },
     titleLabel: "Title",
     bodyLabel: "Body",

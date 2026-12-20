@@ -6,6 +6,7 @@ import { AppConfig } from "./Config.ts"
 import { Database } from "./db/Database.ts"
 import { AuthenticatedLive } from "./http/Authenticated.ts"
 import { AuthRoutes } from "./http/AuthRoutes.ts"
+import { CspReportRoute } from "./http/CspReport.ts"
 import { EdgeGuardLive, EdgeMiddleware, NotFoundRoute, RateLimiterLive } from "./http/Edge.ts"
 import { MeLive, SystemLive } from "./http/Handlers.ts"
 import { Notes } from "./notes/Notes.ts"
@@ -25,6 +26,7 @@ export const DocsRoute = Layer.unwrap(
 export const AppRoutes = Layer.mergeAll(
   ApiRoutes,
   AuthRoutes,
+  CspReportRoute,
   DocsRoute,
   NotFoundRoute,
   EdgeMiddleware,

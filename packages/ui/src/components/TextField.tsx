@@ -7,7 +7,7 @@ export type TextFieldProps = {
   name: string
   label: string
   type?: "text" | "email" | "password" | "search" | "url"
-  description?: string
+  description?: string | undefined
   error?: string | undefined
   required?: boolean
   autocomplete?: string
