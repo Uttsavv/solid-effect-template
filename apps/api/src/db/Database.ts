@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm"
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres"
 import { Context, Effect, Layer, Redacted, Schema } from "effect"
 import pg from "pg"
-import { AppConfig } from "../Config.ts"
+import { DatabaseConfig } from "../config/Database.ts"
 import * as schema from "./schema.ts"
 
 export type Db = NodePgDatabase<typeof schema>
@@ -43,12 +43,12 @@ export class Database extends Context.Service<
   static readonly layer = Layer.effect(
     Database,
     Effect.gen(function* () {
-      const config = yield* AppConfig
+      const config = yield* DatabaseConfig
       const pool = yield* Effect.acquireRelease(
         Effect.sync(
           () =>
             new pg.Pool({
-              connectionString: Redacted.value(config.databaseUrl),
+              connectionString: Redacted.value(config.url),
               max: 10,
               idleTimeoutMillis: 30_000,
               connectionTimeoutMillis: 5_000,

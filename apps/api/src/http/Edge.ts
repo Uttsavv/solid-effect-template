@@ -16,7 +16,7 @@ import {
 } from "effect/http"
 import { RateLimiter } from "effect/persistence"
 import type * as Types from "effect/Types"
-import { AppConfig } from "../Config.ts"
+import { HttpConfig } from "../config/Http.ts"
 import { CanonicalLog, CanonicalLogFields, describeFailure } from "./CanonicalLog.ts"
 import { clientIp } from "./ClientIp.ts"
 
@@ -43,7 +43,7 @@ const pathOf = (req: HttpServerRequest.HttpServerRequest) => new URL(req.url, "h
 
 export const EdgeMiddleware = HttpRouter.middleware(
   Effect.gen(function* () {
-    const config = yield* AppConfig
+    const config = yield* HttpConfig
     const limiter = yield* RateLimiter.RateLimiter
     const trusted = new Set(config.trustedOrigins)
     const maxBodySize = ByteSize.bytes(config.maxBodyBytes)

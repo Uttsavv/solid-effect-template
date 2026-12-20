@@ -2,7 +2,7 @@ import { Api, CurrentUser, ServiceUnavailable } from "@app/contract"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { Viewer } from "../auth/Viewer.ts"
-import { AppConfig } from "../Config.ts"
+import { RuntimeConfig } from "../config/Runtime.ts"
 import { Database } from "../db/Database.ts"
 import { FeatureFlags } from "../flags/FeatureFlags.ts"
 import { CanonicalLog } from "./CanonicalLog.ts"
@@ -11,7 +11,7 @@ export const SystemLive = HttpApiBuilder.group(
   Api,
   "system",
   Effect.fn(function* (handlers) {
-    const config = yield* AppConfig
+    const config = yield* RuntimeConfig
     const { ping } = yield* Database
     return handlers.handleAll({
       health: () => Effect.succeed({ status: "ok" as const, version: config.version }),

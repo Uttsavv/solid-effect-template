@@ -1,16 +1,23 @@
 import { AccountLimits } from "@app/contract"
 import { betterAuth } from "better-auth"
 import { Context, Effect, Layer, Redacted } from "effect"
-import { AppConfig } from "../Config.ts"
+import { AuthConfig } from "../config/Auth.ts"
+import { HttpConfig } from "../config/Http.ts"
+import { RuntimeConfig } from "../config/Runtime.ts"
 import { Database } from "../db/Database.ts"
 
-const makeAuth = (config: AppConfig["Service"], database: Database["Service"]) =>
+const makeAuth = (
+  runtime: RuntimeConfig["Service"],
+  http: HttpConfig["Service"],
+  auth: AuthConfig["Service"],
+  database: Database["Service"],
+) =>
   betterAuth({
     appName: "App",
-    baseURL: config.publicUrl.origin,
+    baseURL: http.publicUrl.origin,
     basePath: "/api/auth",
-    secret: Redacted.value(config.authSecret),
-    trustedOrigins: [...config.trustedOrigins],
+    secret: Redacted.value(auth.secret),
+    trustedOrigins: [...http.trustedOrigins],
     database: database.authAdapter(),
     emailAndPassword: {
       enabled: true,
@@ -24,7 +31,7 @@ const makeAuth = (config: AppConfig["Service"], database: Database["Service"]) =
       cookieCache: { enabled: true, maxAge: 60 * 5 },
     },
     rateLimit: {
-      enabled: config.env !== "test",
+      enabled: runtime.env !== "test",
       storage: "database",
       window: 60,
       max: 100,
@@ -35,7 +42,7 @@ const makeAuth = (config: AppConfig["Service"], database: Database["Service"]) =
     },
     advanced: {
       cookiePrefix: "app",
-      useSecureCookies: config.secureTransport,
+      useSecureCookies: http.secureTransport,
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
       ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
     },
@@ -48,9 +55,8 @@ export class Auth extends Context.Service<Auth, BetterAuth>()("app/Auth") {
   static readonly layer = Layer.effect(
     Auth,
     Effect.gen(function* () {
-      const config = yield* AppConfig
       const database = yield* Database
-      return makeAuth(config, database)
+      return makeAuth(yield* RuntimeConfig, yield* HttpConfig, yield* AuthConfig, database)
     }),
   )
 }

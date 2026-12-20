@@ -14,7 +14,8 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 COPY packages packages
 COPY apps/web apps/web
 ARG VITE_APP_NAME=App
-ENV VITE_APP_NAME=${VITE_APP_NAME} NODE_ENV=production
+ARG VITE_ANALYTICS=none
+ENV VITE_APP_NAME=${VITE_APP_NAME} VITE_ANALYTICS=${VITE_ANALYTICS} NODE_ENV=production
 RUN pnpm --filter @app/web build \
   && find apps/web/dist/client -name '*.map' -delete
 
