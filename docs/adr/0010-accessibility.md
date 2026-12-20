@@ -1,30 +1,26 @@
 # 0010. Accessibility
 
-Status: Accepted, amended by [0014](0014-review-hardening.md)
+Status: Accepted
 Date: 2026-12-20
 
 ## Decision
 
-- Target WCAG 2.2 AA.
-- Interactive components come from ui-sdk, which owns keyboard support,
-  focus management, ARIA and screen-reader announcements. Before building a
-  custom widget, check ui-sdk's catalog and its skill
-  (`node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`); new widgets are
-  composed from its behaviours, not from bare `div`s.
-- Forms use `TextField` (label, description and error wired to the input
-  with `aria-describedby`); errors are announced with `role="alert"`.
-- Forms submit with `method="post"`, move focus to the first invalid field,
-  disable the submit button while busy and announce failures.
-- The router marks the current nav link with `aria-current="page"`; after
-  each client navigation focus moves to `main`, and each route sets its own
-  `<title>` with `@solidjs/meta`.
-- Interactive targets are at least 24 by 24 px (WCAG 2.2 target size).
-- The layout has a skip link, landmarks (`header`, `nav`, `main`), a visible
-  focus ring from tokens, `lang` on `<html>`, and honours
-  `prefers-reduced-motion` and `prefers-color-scheme`.
-- Biome's recommended a11y rules run in CI.
-- Every Playwright page test runs axe (`expectAccessible(page)`) for WCAG 2.x
-  A and AA rules and fails on any violation.
+Target WCAG 2.2 AA, enforced by these defaults rather than by review alone:
+
+- Interactive behaviour (keyboard, focus, ARIA, announcements) comes from
+  ui-sdk. New widgets compose its behaviours, never bare `div`s.
+- Forms use `TextField`, which wires label, description and error with
+  `aria-describedby`. Errors use `role="alert"`; submit moves focus to the
+  first invalid field and disables the button while busy. Field rules show
+  before submit.
+- After a client navigation focus moves to `main`; each route sets its own
+  `<title>`. The layout has a skip link and landmarks.
+- Deleting a list item moves focus to the next item or the list heading; adds
+  and deletes are announced in a polite status region.
+- Input borders and the focus ring reach 3:1 in every theme.
+- `expectAccessible(page)` runs axe (WCAG 2.x A and AA) on every page in
+  every theme, including forms showing errors, and fails on any violation.
+  The lab does the same for every component (ADR 0015).
 
 ## Consequences
 

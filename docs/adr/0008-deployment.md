@@ -1,6 +1,6 @@
 # 0008. Deployment topology
 
-Status: Accepted, amended by [0014](0014-review-hardening.md)
+Status: Accepted
 Date: 2026-12-20
 
 ## Decision
@@ -22,3 +22,8 @@ browser ──► Caddy :443 ──► /api/*  ──► api :3000 (Effect, Bett
   `X-Forwarded-For` with the connecting client's address. It trusts no
   upstream proxy; add `trusted_proxies` only behind a load balancer you run.
 - Postgres has no published port; only the compose network reaches it.
+- `/api/health` is liveness and touches nothing. `/api/ready` checks Postgres
+  with a 2 second timeout. The web image's health check hits `/healthz`, so it
+  does not fail when the API does. The web server drains on SIGTERM, and
+  compose gives both apps 25 seconds before SIGKILL. CI starts the built
+  images with compose and checks health, readiness and CSP through Caddy.

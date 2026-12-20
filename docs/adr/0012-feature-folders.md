@@ -35,13 +35,6 @@ A new feature starts as `features/<name>/index.ts` exporting one component
 and grows inward. Deleting the folder plus its route should delete the
 feature (the deletion test, ADR 0009).
 
-## Data fetching
-
-Router `query()` plus Solid 2 async memos, optimistic stores and actions
-cover caching, deduplication, revalidation and optimistic updates, so
-TanStack Query is not included. Revisit for heavy client-only caching
-such as infinite lists or offline mutation queues.
-
 ## Consequences
 
 Cross-feature reuse goes through a deliberate export. Moving a feature to a
