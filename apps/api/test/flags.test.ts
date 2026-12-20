@@ -1,11 +1,4 @@
-import {
-  Api,
-  Authenticated,
-  CurrentUserView,
-  FlagDefaults,
-  Unauthenticated,
-  UserId,
-} from "@app/contract"
+import { Api, FlagDefaults } from "@app/contract"
 import { assert, describe, it, layer } from "@effect/vitest"
 import { InMemoryProvider } from "@openfeature/server-sdk"
 import { Effect, Layer } from "effect"
@@ -14,7 +7,9 @@ import { HttpApiTest } from "effect/http-api"
 import { Viewer } from "../src/auth/Viewer.ts"
 import { type Definitions, definitions, rollout } from "../src/flags/definitions.ts"
 import { FeatureFlags, toConfiguration } from "../src/flags/FeatureFlags.ts"
+import { EdgeGuardLive } from "../src/http/Edge.ts"
 import { FeaturesLive } from "../src/http/Handlers.ts"
+import { alice, SignedOut } from "./support.ts"
 
 const withDefinitions = (defs: Definitions, overrides: Record<string, string> = {}) =>
   FeatureFlags.layerProvider(new InMemoryProvider(toConfiguration(defs, overrides)))
@@ -64,23 +59,15 @@ layer(withDefinitions(fullRollout))("flags (targeting)", (it) => {
   )
 })
 
-const alice = new CurrentUserView({
-  id: UserId.make("user_alice"),
-  email: "alice@example.com",
-  name: "Alice",
-  emailVerified: true,
-})
-
 layer(
   Layer.mergeAll(
     FeaturesLive.pipe(
       Layer.provide(FeatureFlags.layerFixed({ notesSearch: true })),
       Layer.provide(Viewer.layerFixed(alice)),
+      Layer.provideMerge(SignedOut),
+      Layer.provideMerge(EdgeGuardLive),
     ),
     HttpServer.layerServices,
-    Layer.succeed(Authenticated, () =>
-      Effect.fail(new Unauthenticated({ message: "Sign in required" })),
-    ),
   ),
 )("features api", (it) => {
   it.effect("serves flags and accepts usage events", () =>

@@ -168,7 +168,14 @@ export function NotesBoard() {
               layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
             }
           >
-            <For each={visible()} fallback={<li class="text-muted-fg">{t("notes.empty")}</li>}>
+            <For
+              each={visible()}
+              fallback={
+                <li class="text-muted-fg">
+                  {t(notes.length > 0 ? "notes.noMatches" : "notes.empty")}
+                </li>
+              }
+            >
               {(note, index) => (
                 <li
                   class={[
