@@ -1,4 +1,4 @@
-# 0014. Development lab for components and tokens
+# 0015. Development lab for components and tokens
 
 Status: Accepted
 Date: 2026-12-20
@@ -33,7 +33,7 @@ production code, under the CSP, and inside the feature boundaries of ADR 0012.
 ## Consequences
 
 - Adding a component example is one file, and it is axe-checked for free.
-- The lab is not in CI yet; run `pnpm test:lab` when changing tokens or adding
-  stories. Wiring it into `.github/workflows/ci.yml` is a follow-up.
+- CI runs `pnpm test:lab` in its own `lab` job, so a token change that breaks
+  contrast in any story fails the pull request.
 - Revisit if Storybook ships first-class Solid 2 support and the team wants
   its addons (docs pages, visual regression services).

@@ -24,7 +24,7 @@ export function Shell(props: { children?: JSX.Element }) {
       <a
         href="#main"
         target="_self"
-        class="absolute -top-20 left-2 z-50 rounded-md bg-primary px-3 py-2 text-primary-fg focus:top-2"
+        class="absolute -top-20 start-2 z-50 rounded-md bg-primary px-3 py-2 text-primary-fg focus:top-2"
       >
         {t("app.skipToContent")}
       </a>
@@ -58,7 +58,13 @@ export function Shell(props: { children?: JSX.Element }) {
             </div>
           )}
         >
-          <Loading fallback={<p class="text-muted-fg">{t("app.loading")}</p>}>
+          <Loading
+            fallback={
+              <p role="status" class="text-muted-fg">
+                {t("app.loading")}
+              </p>
+            }
+          >
             {props.children}
           </Loading>
         </Errored>

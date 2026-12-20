@@ -21,6 +21,7 @@ export default defineConfig({
     : {
         webServer: {
           command: "pnpm dev",
+          cwd: "../..",
           url: baseURL,
           reuseExistingServer: true,
           timeout: 60_000,

@@ -1,31 +1,21 @@
+import { AccountLimits } from "@app/contract"
 import { betterAuth } from "better-auth"
-import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { Context, Effect, Layer, Redacted } from "effect"
 import { AppConfig } from "../Config.ts"
 import { Database } from "../db/Database.ts"
-import * as schema from "../db/schema.ts"
 
-const makeAuth = (config: AppConfig["Service"], db: Database["Service"]["db"]) =>
+const makeAuth = (config: AppConfig["Service"], database: Database["Service"]) =>
   betterAuth({
     appName: "App",
-    baseURL: config.publicUrl,
+    baseURL: config.publicUrl.origin,
     basePath: "/api/auth",
     secret: Redacted.value(config.authSecret),
     trustedOrigins: [...config.trustedOrigins],
-    database: drizzleAdapter(db, {
-      provider: "pg",
-      schema: {
-        user: schema.user,
-        session: schema.session,
-        account: schema.account,
-        verification: schema.verification,
-        rateLimit: schema.rateLimit,
-      },
-    }),
+    database: database.authAdapter(),
     emailAndPassword: {
       enabled: true,
-      minPasswordLength: 12,
-      maxPasswordLength: 128,
+      minPasswordLength: AccountLimits.passwordMin,
+      maxPasswordLength: AccountLimits.passwordMax,
       requireEmailVerification: false,
     },
     session: {
@@ -45,7 +35,7 @@ const makeAuth = (config: AppConfig["Service"], db: Database["Service"]["db"]) =
     },
     advanced: {
       cookiePrefix: "app",
-      useSecureCookies: config.env === "production",
+      useSecureCookies: config.secureTransport,
       defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
       ipAddress: { ipAddressHeaders: ["x-forwarded-for"] },
     },
@@ -59,8 +49,8 @@ export class Auth extends Context.Service<Auth, BetterAuth>()("app/Auth") {
     Auth,
     Effect.gen(function* () {
       const config = yield* AppConfig
-      const { db } = yield* Database
-      return makeAuth(config, db)
+      const database = yield* Database
+      return makeAuth(config, database)
     }),
   )
 }
