@@ -18,6 +18,5 @@ export const getNotes = query(
 )
 
 export const preloadNotes = () => {
-  void getCurrentUser()
-  void getNotes()
+  for (const pending of [getCurrentUser(), getNotes()]) pending.catch(() => undefined)
 }
