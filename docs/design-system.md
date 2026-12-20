@@ -93,111 +93,18 @@ override the brand. `e2e/design-system.spec.ts` guards this.
 
 ## 8. Tables
 
-`Table` and its parts (`TableHeader`, `TableBody`, `TableFooter`, `TableRow`,
-`TableHead`, `TableCell`, `TableCaption`) are the markup. `DataTable` is the
-tool: pass `columns`, `rows` and `rowId` and it handles the rest. Both follow
-the [Uxcel tables standard](https://uxcel.com/ai-skills/ux-tables); ADR 0020
-records the decisions. The lab's **Table** and **Data table** stories show
-every state.
+Use `Table` and its parts (`TableHeader`, `TableBody`, `TableFooter`,
+`TableRow`, `TableHead`, `TableCell`, `TableCaption`) from `@app/ui`, copied
+from solid-ui. The component enforces what it can:
 
-```tsx
-const invoiceTable = (
-  <DataTable
-    caption="Invoices"
-    columns={[
-      { id: "id", header: "Invoice", value: (row) => row.id },
-      { id: "customer", header: "Customer", value: (row) => row.customer, truncate: true },
-      { id: "issued", header: "Issued", kind: "date", value: (row) => row.issued, hideBelow: "md" },
-      {
-        id: "amount",
-        header: "Amount",
-        kind: "number",
-        value: (row) => row.amount,
-        format: { style: "currency", currency: "USD" },
-      },
-    ]}
-    rows={invoices}
-    rowId={(row) => row.id}
-    selectable
-    bulkActions={(rows, clear) => (
-      <Button size="sm" onClick={clear}>
-        Archive {rows.length}
-      </Button>
-    )}
-    rowActions={(row) => (
-      <Button variant="ghost" size="xs" aria-label={`Open ${row.id}`}>
-        Open
-      </Button>
-    )}
-  />
-)
-```
+- `numeric` on a `TableCell` aligns it to the end in tabular figures; give the
+  matching `TableHead` `align="end"`. Text stays start-aligned.
+- `TableHead` defaults to `scope="col"`; pass `scope="row"` for a cell that
+  names its row.
+- `density`: `condensed` 40px, `regular` 48px (default), `relaxed` 56px rows.
+  On touch screens rows and headers are at least 44px.
+- `striped` for wide tables, `stickyHeader` with a `max-h-*` in
+  `containerClass` for long ones.
 
-### Table or list first
-
-Use a table when people compare several attributes across rows. When each row
-is one thing read top to bottom (messages, search results, settings), use a
-list: it is easier to scan on a phone and with a screen reader. A dozen rows
-need a plain `Table`; reach for `DataTable` once people sort, search or act on
-rows.
-
-### Rules the components apply for you
-
-- **Alignment.** Text is aligned to the start, numbers to the end in tabular
-  figures. Set `kind: "number"` or `kind: "date"` on a column, or `numeric` on
-  a `TableCell`. Never centre data.
-- **One format per column.** A column's `kind` and `format` pick one
-  `Intl` formatter for the whole column, using the table's `locale`. Don't
-  format values by hand in `cell`.
-- **Hierarchy without noise.** Headers have the muted fill and medium weight.
-  Rows have one divider, a hover fill and a selected fill. No vertical lines
-  or full grids. Turn on `striped` only for wide tables where the eye drifts
-  across long rows.
-- **No empty header cells.** The actions column gets a visually hidden
-  "Actions" header and the selection column a named select-all checkbox.
-- **Sorting** is on every column unless `sortable: false`. A click cycles
-  ascending, descending, unsorted; the header shows the direction and carries
-  `aria-sort`. Empty values sort last.
-- **Selection.** Checkboxes are always visible. Selecting rows swaps the search
-  for a count, your `bulkActions` and Clear selection. The header checkbox
-  selects the current page and shows a mixed state for part of it.
-- **Row actions** appear on hover or focus, and always on touch screens. Keep
-  them to one or two; put more behind a menu.
-- **Overflow.** `truncate` cuts long text with an ellipsis and shows the full
-  value on hover. `hideBelow: "sm" | "md" | "lg"` drops a column when the
-  table is narrower than about 36, 48 or 64rem; otherwise the table scrolls
-  sideways inside its border.
-- **Toolbar.** Search sits above the table, with your `toolbar` content (export,
-  filters) at the end. Leave search on for any table you page; turn it off with
-  `searchable={false}` for short ones.
-- **Pagination** over infinite scroll, so people can find a row again. The
-  footer shows the range ("11–20 of 42"), a rows-per-page choice
-  (`pageSizes`, `defaultPageSize`) and page buttons, which collapse to Previous
-  and Next on narrow screens. Search and sort return to page 1.
-- **States.** `loading` with no rows shows skeleton rows that fill in top to
-  bottom (never a full-screen spinner) and sets `aria-busy`. No rows shows
-  `empty`; write what will appear there and how. A search with no match says so
-  and offers Clear search. `error` replaces the body with an alert and, with
-  `onRetry`, a Try again button.
-
-### Density
-
-| `density`   | Row height | Use for                                               |
-| ----------- | ---------- | ----------------------------------------------------- |
-| `condensed` | 40px       | Ops and finance tools where seeing everything matters |
-| `regular`   | 48px       | The default                                           |
-| `relaxed`   | 56px       | Consumer screens and occasional use                   |
-
-On touch screens, condensed rows and headers grow to 44px so they stay easy to
-hit.
-
-### Accessibility
-
-Always pass a `caption`: it names the table for screen readers, and
-`captionVisible` shows it. Keep one header row; split a table rather than
-merge cells or stack headers. In a plain `Table`, use `TableHead scope="row"`
-for the first cell of a row when it names the row. `stickyHeader` with a
-`containerClass="max-h-[28rem]"` keeps headers in view on long pages.
-
-Labels default to English. Pass `labels` with your translations, for example
-`labels={{ search: t("table.search"), range: (from, to, total) => … }}`.
+Always add a `TableCaption` (use `class="sr-only"` to hide it): axe in
+`pnpm test:lab` checks the lab's Table story in light and dark.

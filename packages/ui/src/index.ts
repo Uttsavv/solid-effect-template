@@ -9,13 +9,6 @@ export {
   type CardProps,
   CardTitle,
 } from "./components/Card.tsx"
-export {
-  DataTable,
-  type DataTableColumn,
-  type DataTableLabels,
-  type DataTableProps,
-  type DataTableSort,
-} from "./components/DataTable.tsx"
 export { Input, type InputProps } from "./components/Input.tsx"
 export {
   Table,
