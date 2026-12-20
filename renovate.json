@@ -24,6 +24,23 @@
         "lefthook"
       ]
     },
-    { "matchUpdateTypes": ["minor", "patch"], "matchCurrentVersion": "!/^0/", "automerge": true }
+    { "matchUpdateTypes": ["minor", "patch"], "matchCurrentVersion": "!/^0/", "automerge": true },
+    {
+      "description": "Auth, data and framework packages always need a human review",
+      "matchPackageNames": [
+        "better-auth",
+        "effect",
+        "@effect/**",
+        "drizzle-orm",
+        "drizzle-kit",
+        "pg",
+        "solid-js",
+        "@solidjs/**",
+        "@ui-sdk/**",
+        "vite"
+      ],
+      "automerge": false
+    },
+    { "matchManagers": ["github-actions", "dockerfile", "docker-compose"], "automerge": false }
   ]
 }

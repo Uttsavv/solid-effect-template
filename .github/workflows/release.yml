@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: changesets/action@v1
         with:
-          version: pnpm version
+          version: pnpm changeset version
           title: "chore: release"
           commit: "chore: release"
         env:
