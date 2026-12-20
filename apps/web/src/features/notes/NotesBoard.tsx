@@ -1,5 +1,5 @@
 import { CreateNote, type NoteId, NoteLimits } from "@app/contract"
-import { Button, Card, CardContent, TextField } from "@app/ui"
+import { Button, Card, CardContent, Shimmer, Skeleton, TextField } from "@app/ui"
 import { revalidate } from "@solidjs/router"
 import {
   action,
@@ -21,6 +21,35 @@ import { getNotes, type NoteView } from "./queries.ts"
 
 const isSaved = (id: NoteView["id"]): id is NoteId => !id.startsWith("pending-")
 
+const noteRow = "flex items-start justify-between gap-4 rounded-lg border bg-card p-4"
+
+const PLACEHOLDER_ROWS = [0, 1, 2]
+
+function NotesPlaceholder(props: { listClass: string; label: string }) {
+  return (
+    <div role="status">
+      <span class="sr-only">{props.label}</span>
+      <ul class={props.listClass} aria-hidden="true">
+        <For each={PLACEHOLDER_ROWS}>
+          {() => (
+            <li class={[noteRow, "border-border"]}>
+              <div class="flex min-w-0 flex-1 flex-col">
+                <div class="flex h-6 items-center">
+                  <Skeleton class="h-4 w-2/5" />
+                </div>
+                <div class="flex h-5 items-center">
+                  <Skeleton class="h-3 w-4/5" />
+                </div>
+              </div>
+              <Skeleton class="h-7 w-14" />
+            </li>
+          )}
+        </For>
+      </ul>
+    </div>
+  )
+}
+
 export function NotesBoard() {
   const { t } = useI18n()
   const me = createMemo(() => getCurrentUser())
@@ -33,6 +62,8 @@ export function NotesBoard() {
   let list: HTMLUListElement | undefined
   const [search, setSearch] = createSignal("")
   const layout = useFlag("notesLayout")
+  const listClass = () =>
+    layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
   const visible = createMemo(() => {
     const needle = search().trim().toLowerCase()
     if (!needle) return notes
@@ -166,14 +197,12 @@ export function NotesBoard() {
         >
           {t("notes.listLabel")}
         </h2>
-        <Loading fallback={<p role="status">{t("app.loading")}</p>}>
+        <Loading fallback={<NotesPlaceholder listClass={listClass()} label={t("app.loading")} />}>
           <ul
             ref={(el) => {
               list = el
             }}
-            class={
-              layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
-            }
+            class={listClass()}
           >
             <For
               each={visible()}
@@ -186,7 +215,7 @@ export function NotesBoard() {
               {(note, index) => (
                 <li
                   class={[
-                    "flex items-start justify-between gap-4 rounded-lg border bg-card p-4",
+                    noteRow,
                     {
                       "border-dashed border-input": !!note.pending,
                       "border-border": !note.pending,
@@ -202,9 +231,7 @@ export function NotesBoard() {
                   </div>
                   <Show
                     when={!note.pending}
-                    fallback={
-                      <span class="text-sm text-muted-foreground italic">{t("notes.saving")}</span>
-                    }
+                    fallback={<Shimmer class="text-sm">{t("notes.saving")}</Shimmer>}
                   >
                     <Button
                       variant="ghost"

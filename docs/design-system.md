@@ -90,3 +90,39 @@ reset sits below it and utilities above it, then `solid-ui.css` unlayered so
 solid-ui's rules win over ui-sdk's defaults. Don't move `tokens.css` into a
 layer: ui-sdk's own defaults (black primary, square corners) would then
 override the brand. `e2e/design-system.spec.ts` guards this.
+
+## 8. Motion and loading states
+
+Motion tokens live in `packages/ui/src/motion.css`. Durations are CSS
+variables: `--duration-press` (160ms), `--duration-fast` (150ms, popups),
+`--duration-base` (200ms), `--duration-slow` (250ms, dialogs and toasts) and
+`--duration-exit` (120ms, popups leaving). Easings are Tailwind theme values, so
+`ease-out`, `ease-in-out` and `ease-drawer` utilities use the strong curves:
+`duration-(--duration-fast) ease-out`.
+
+ui-sdk popovers, menus, selects, comboboxes, tooltips and hover cards scale
+from their trigger (`--transform-origin`) and fade; dialogs scale and fade from
+the centre; backdrops fade; accordion and collapsible panels animate their
+height; toasts slide in from their edge. All of it keys off ui-sdk's
+`data-starting-style` and `data-ending-style`, so exits finish before unmount.
+Sheets (`data-presentation="sheet"`) keep ui-sdk's own motion. Buttons scale to
+0.97 while pressed.
+
+Rules: use `ease-out` for anything entering or leaving and never `ease-in`;
+keep UI motion under 300ms; animate `transform` and `opacity` only (accordion
+height is the exception); start from `scale(0.96–0.97)`, never 0; don't
+animate things done with a keyboard shortcut or hundreds of times a day.
+
+Under `prefers-reduced-motion: reduce` the scale and slide tokens
+(`--motion-*`) become 1 and 0, so popups, dialogs and toasts only fade, panels
+open at once, and loops stop. New motion should read these tokens, or add its
+own `motion-reduce:` variant.
+
+For loading, use `Skeleton` and `Shimmer` from `@app/ui`. A `Skeleton` is an
+`aria-hidden` block: size it like the content it stands in for, putting each
+text bar inside a box of the line's full height (`flex h-5 items-center`), and
+wrap the group in `role="status"` with a visually hidden "Loading…". The notes
+list fallback is the reference. `Shimmer` sweeps a highlight across text for a
+pending label such as "Saving…"; its resting colour is `text-muted-foreground`,
+so contrast holds at every frame. Colours come from `--skeleton` and
+`--skeleton-highlight` in `tokens.css`. See ADR 0019.
