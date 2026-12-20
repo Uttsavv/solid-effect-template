@@ -16,7 +16,8 @@ pnpm test:e2e                    # starts both apps if they aren't running
 
 Open http://localhost:5173, create an account, add a note. API docs are at
 http://localhost:5173/api/docs. `pnpm db:start`, `pnpm db:stop` and
-`pnpm db:studio` manage the development database.
+`pnpm db:studio` manage the development database. If port 5432 is taken, set
+`POSTGRES_PORT` in `.env` and run `pnpm bootstrap` again to update `DATABASE_URL`.
 
 ## Production-like run
 
