@@ -1,8 +1,10 @@
 import { Authenticated, CurrentUser, CurrentUserView, Unauthenticated, UserId } from "@app/contract"
-import { Effect, Layer } from "effect"
-import { HttpServerRequest } from "effect/http"
+import { Data, Effect, Layer } from "effect"
+import { Cookies, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { Auth } from "../auth/Auth.ts"
 import { CanonicalLog } from "./CanonicalLog.ts"
+
+class SessionLookupError extends Data.TaggedError("SessionLookupError")<{ cause: unknown }> {}
 
 export const AuthenticatedLive = Layer.effect(
   Authenticated,
@@ -11,9 +13,15 @@ export const AuthenticatedLive = Layer.effect(
     return Authenticated.of((httpEffect) =>
       Effect.gen(function* () {
         const req = yield* HttpServerRequest.HttpServerRequest
-        const session = yield* Effect.tryPromise(() =>
-          auth.api.getSession({ headers: new Headers(req.headers as Record<string, string>) }),
-        ).pipe(Effect.withSpan("auth.getSession"), Effect.orDie)
+        const { headers, response: session } = yield* Effect.tryPromise({
+          try: () =>
+            auth.api.getSession({
+              headers: new Headers(req.headers as Record<string, string>),
+              returnHeaders: true,
+            }),
+          catch: (cause) => new SessionLookupError({ cause }),
+        }).pipe(Effect.withSpan("auth.getSession"), Effect.orDie)
+        const refreshed = Cookies.fromSetCookie(headers.getSetCookie())
         if (!session) {
           return yield* new Unauthenticated({ message: "Sign in required" })
         }
@@ -24,7 +32,8 @@ export const AuthenticatedLive = Layer.effect(
           name: session.user.name,
           emailVerified: session.user.emailVerified,
         })
-        return yield* Effect.provideService(httpEffect, CurrentUser, user)
+        const response = yield* Effect.provideService(httpEffect, CurrentUser, user)
+        return HttpServerResponse.mergeCookies(response, refreshed)
       }),
     )
   }),

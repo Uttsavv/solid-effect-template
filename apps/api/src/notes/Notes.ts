@@ -13,6 +13,8 @@ import { note } from "../db/schema.ts"
 
 type Row = typeof note.$inferSelect
 
+export const NoteListLimit = 200
+
 const toNote = (row: Row) =>
   new Note({
     id: NoteId.make(row.id),
@@ -42,12 +44,9 @@ export class Notes extends Context.Service<
             .select()
             .from(note)
             .where(eq(note.userId, owner))
-            .orderBy(desc(note.createdAt))
-            .limit(200),
-        ).pipe(
-          Effect.map((rows) => rows.map(toNote)),
-          Effect.orDie,
-        ),
+            .orderBy(desc(note.createdAt), desc(note.id))
+            .limit(NoteListLimit),
+        ).pipe(Effect.map((rows) => rows.map(toNote))),
       )
 
       const create = Effect.fn("Notes.create")((owner: UserId, input: CreateNote) =>
@@ -56,10 +55,7 @@ export class Notes extends Context.Service<
             .insert(note)
             .values({ userId: owner, title: input.title, body: input.body })
             .returning(),
-        ).pipe(
-          Effect.map((rows) => toNote(rows[0]!)),
-          Effect.orDie,
-        ),
+        ).pipe(Effect.map((rows) => toNote(rows[0]!))),
       )
 
       const update = Effect.fn("Notes.update")(function* (
@@ -77,7 +73,7 @@ export class Notes extends Context.Service<
             })
             .where(and(eq(note.id, id), eq(note.userId, owner)))
             .returning(),
-        ).pipe(Effect.orDie)
+        )
         const row = rows[0]
         if (!row) return yield* new NoteNotFound({ id })
         return toNote(row)
@@ -89,7 +85,7 @@ export class Notes extends Context.Service<
             .delete(note)
             .where(and(eq(note.id, id), eq(note.userId, owner)))
             .returning({ id: note.id }),
-        ).pipe(Effect.orDie)
+        )
         if (rows.length === 0) return yield* new NoteNotFound({ id })
       })
 
@@ -98,36 +94,53 @@ export class Notes extends Context.Service<
   )
 
   static readonly layerMemory = Layer.sync(Notes, () => {
-    const store = new Map<string, { owner: UserId; note: Note }>()
-    const now = () => DateTime.makeUnsafe(new Date())
+    const store = new Map<string, { owner: UserId; note: Note; seq: number }>()
+    let seq = 0
+    const owned = (owner: UserId, id: NoteId) =>
+      Effect.suspend(() => {
+        const entry = store.get(id)
+        return entry && entry.owner === owner
+          ? Effect.succeed(entry)
+          : Effect.fail(new NoteNotFound({ id }))
+      })
     return Notes.of({
       list: (owner) =>
-        Effect.sync(() => [...store.values()].filter((e) => e.owner === owner).map((e) => e.note)),
+        Effect.sync(() =>
+          [...store.values()]
+            .filter((e) => e.owner === owner)
+            .sort((a, b) => b.seq - a.seq)
+            .slice(0, NoteListLimit)
+            .map((e) => e.note),
+        ),
       create: (owner, input) =>
-        Effect.sync(() => {
+        Effect.gen(function* () {
+          const now = yield* DateTime.now
           const n = new Note({
             id: NoteId.make(crypto.randomUUID()),
             title: input.title,
             body: input.body,
-            createdAt: now(),
-            updatedAt: now(),
+            createdAt: now,
+            updatedAt: now,
           })
-          store.set(n.id, { owner, note: n })
+          store.set(n.id, { owner, note: n, seq: ++seq })
           return n
         }),
-      update: (owner, id, input) => {
-        const entry = store.get(id)
-        if (!entry || entry.owner !== owner) return Effect.fail(new NoteNotFound({ id }))
-        const n = new Note({ ...entry.note, ...stripUndefined(input), updatedAt: now() })
-        store.set(id, { owner, note: n })
-        return Effect.succeed(n)
-      },
-      remove: (owner, id) => {
-        const entry = store.get(id)
-        if (!entry || entry.owner !== owner) return Effect.fail(new NoteNotFound({ id }))
-        store.delete(id)
-        return Effect.void
-      },
+      update: (owner, id, input) =>
+        Effect.gen(function* () {
+          const entry = yield* owned(owner, id)
+          const n = new Note({
+            ...entry.note,
+            ...stripUndefined(input),
+            updatedAt: yield* DateTime.now,
+          })
+          store.set(id, { ...entry, note: n })
+          return n
+        }),
+      remove: (owner, id) =>
+        Effect.gen(function* () {
+          yield* owned(owner, id)
+          store.delete(id)
+        }),
     })
   })
 }
