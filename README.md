@@ -54,6 +54,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 - **Brand:** edit the first block of `packages/ui/src/tokens.css`.
 - **SPA instead of SSR:** set `ssr: false` in `apps/web/vite.config.ts`.
 - **New feature:** follow the Notes slice end to end (ADR 0009).
+- **Design system:** `docs/design-system.md` (rebrand in five variables).
 - **Decisions:** `docs/adr`. Code has no comments by design (ADR 0002).
 
 ## Benchmarks

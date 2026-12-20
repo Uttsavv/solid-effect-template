@@ -7,7 +7,7 @@ pnpm monorepo: Solid 2 SSR web app, Effect 4 API, shared HTTP contract.
 - `packages/contract` HTTP API, schemas, errors. Change it first.
 - `apps/api` Effect `HttpApi` on Node, Better Auth, Drizzle/Postgres.
 - `apps/web` Solid 2 start mode (SSR), `@solidjs/router`, ui-sdk.
-- `packages/ui` design tokens and the few compositions worth having.
+- `packages/ui` design tokens and the few compositions worth having. Rebrand via `docs/design-system.md`.
 - `docs/adr` every non-obvious decision. Read the index before changing architecture.
 
 ## Commands

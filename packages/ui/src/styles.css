@@ -1,5 +1,5 @@
 @import "@ui-sdk/core/layer.css";
-@layer tokens, base, components, utilities;
+@layer base, components, utilities;
 @import "./tokens.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);

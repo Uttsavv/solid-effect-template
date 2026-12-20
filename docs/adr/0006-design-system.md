@@ -16,5 +16,9 @@ Date: 2026-12-20
 - Components come straight from `@ui-sdk/solid`. `@app/ui` only adds
   compositions that hide real complexity (`TextField`, `ThemeToggle`). Thin
   re-exports or style-only wrappers fail the deletion test and are not added.
-- Cascade layers fix the order: `ui-sdk`, `tokens`, `base`, `components`
-  (ui-sdk's `web.css`), `utilities`. A utility class always wins.
+- Cascade order: ui-sdk's behaviour layer, then `base`, `components`
+  (ui-sdk's `web.css`, nested as `components.ui-sdk` per ui-sdk's Tailwind
+  guidance), `utilities`. `tokens.css` is unlayered so the brand values beat
+  ui-sdk's own `:root` defaults and the `data-theme` switch beats its
+  `color-scheme`. A utility class still wins over component styles.
+- How-to for rebranding lives in `docs/design-system.md`.
