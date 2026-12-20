@@ -32,6 +32,18 @@ import { getNotes, type NoteView } from "./queries.ts"
 
 const isSaved = (id: NoteView["id"]): id is NoteId => !id.startsWith("pending-")
 
+const restoreDraft = (form: HTMLFormElement, draft: CreateNote) => {
+  for (const [name, value] of Object.entries(draft)) {
+    const field = form.elements.namedItem(name)
+    if (
+      (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) &&
+      field.value === ""
+    ) {
+      field.value = value
+    }
+  }
+}
+
 const noteRow = "flex items-start justify-between gap-4 rounded-lg border bg-card p-4"
 
 const PLACEHOLDER_ROWS = [0, 1, 2]
@@ -124,12 +136,14 @@ export function NotesBoard() {
     }
     setErrors({})
     setFailure(undefined)
+    form.reset()
     try {
       await addNote(parsed.data)
-      form.reset()
       setStatus(t("notes.added", { title: parsed.data.title }))
     } catch (error) {
-      if (!leaveIfSignedOut(error)) setFailure(t("notes.saveFailed"))
+      if (leaveIfSignedOut(error)) return
+      restoreDraft(form, parsed.data)
+      setFailure(t("notes.saveFailed"))
     }
   }
 

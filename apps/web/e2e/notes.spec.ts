@@ -174,3 +174,44 @@ test("the API accepts CSP violation reports", async ({ request }) => {
   })
   expect(res.status()).toBe(204)
 })
+
+test("typing the next note while one saves keeps the new text", async ({ page }) => {
+  await signUp(page, "Quick")
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route("**/api/notes", async (route) => {
+    if (route.request().method() === "POST") await held
+    await route.continue()
+  })
+
+  await page.getByLabel("Title").fill("Groceries")
+  await page.getByRole("button", { name: "Add note" }).click()
+  await expect(page.getByRole("heading", { level: 3, name: "Groceries" })).toBeVisible()
+  await expect(page.getByLabel("Title")).toHaveValue("")
+  await page.getByLabel("Title").fill("Tax return")
+  release()
+
+  await expect(page.getByRole("status").filter({ hasText: "Note added: Groceries" })).toBeAttached()
+  await expect(page.getByLabel("Title")).toHaveValue("Tax return")
+  await page.getByRole("button", { name: "Add note" }).click()
+  await expect(page.getByRole("heading", { level: 3, name: "Tax return" })).toBeVisible()
+  await expect(page.getByRole("heading", { level: 3, name: "Groceries" })).toBeVisible()
+})
+
+test("a note that fails to save comes back into the form", async ({ page }) => {
+  await signUp(page, "Offline")
+  await page.route("**/api/notes", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  )
+  await page.getByLabel("Title").fill("Unsent")
+  await page.getByLabel("Body").fill("keep me")
+  await page.getByRole("button", { name: "Add note" }).click()
+  await expect(page.getByRole("alert")).toHaveText(
+    "Couldn't save the note. Your text is still in the form.",
+  )
+  await expect(page.getByLabel("Title")).toHaveValue("Unsent")
+  await expect(page.getByLabel("Body")).toHaveValue("keep me")
+  await expect(page.getByRole("heading", { level: 3, name: "Unsent" })).toHaveCount(0)
+})
