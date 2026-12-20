@@ -28,7 +28,7 @@ for (const path of ["/login", "/signup", "/does-not-exist"]) {
 test("Notes in the nav leaves a server-rendered home page", async ({ page }) => {
   await page.goto("/")
   await nav(page).getByRole("link", { name: "Notes" }).click()
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL(/\/login\?reason=required$/)
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible()
 })
 

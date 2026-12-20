@@ -7,10 +7,11 @@ import {
   CardTitle,
   TextField,
 } from "@app/ui"
-import { useNavigate } from "@solidjs/router"
+import { revalidate, useNavigate } from "@solidjs/router"
 import type { Schema } from "effect"
 import { createSignal, For, Show } from "solid-js"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
+import { useHydrated } from "../../lib/hydrated.ts"
 
 type Field<Name extends string> = {
   name: Name
@@ -25,6 +26,7 @@ type Fields = Record<string, Schema.Top & { readonly DecodingServices: never }>
 export function AuthForm<F extends Fields>(props: {
   title: string
   description?: string
+  notice?: string | undefined
   submitLabel: string
   schema: Schema.Struct<F>
   messages: { readonly [K in keyof F]: string }
@@ -35,6 +37,7 @@ export function AuthForm<F extends Fields>(props: {
   const navigate = useNavigate()
   const [errors, setErrors] = createSignal<FieldErrors>({})
   const [busy, setBusy] = createSignal(false)
+  const hydrated = useHydrated()
   let alert: HTMLParagraphElement | undefined
 
   const onSubmit = async (event: SubmitEvent) => {
@@ -54,6 +57,7 @@ export function AuthForm<F extends Fields>(props: {
       requestAnimationFrame(() => alert?.focus())
       return
     }
+    await revalidate()
     navigate("/notes")
   }
 
@@ -64,6 +68,13 @@ export function AuthForm<F extends Fields>(props: {
           <CardTitle>
             <h1 class="text-xl font-semibold tracking-tight">{props.title}</h1>
           </CardTitle>
+          <Show when={props.notice}>
+            {(notice) => (
+              <p role="status" class="text-sm font-medium text-foreground">
+                {notice()}
+              </p>
+            )}
+          </Show>
           <Show when={props.description}>
             <CardDescription>{props.description}</CardDescription>
           </Show>
@@ -83,7 +94,7 @@ export function AuthForm<F extends Fields>(props: {
                   label={field.label}
                   type={field.type ?? "text"}
                   autocomplete={field.autocomplete}
-                  description={field.description}
+                  description={errors()[field.name] ? undefined : field.description}
                   error={errors()[field.name]}
                   required
                 />
@@ -107,8 +118,8 @@ export function AuthForm<F extends Fields>(props: {
               type="submit"
               size="lg"
               class="mt-1 w-full"
-              disabled={busy()}
-              focusableWhenDisabled
+              disabled={busy() || !hydrated()}
+              focusableWhenDisabled={hydrated()}
             >
               {props.submitLabel}
             </Button>

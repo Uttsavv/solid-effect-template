@@ -28,6 +28,7 @@ test("a flagged feature is server-rendered and records usage", async ({ page }) 
   await usage
   await expect(page.getByText("Tax return", { exact: true })).toBeVisible()
   await expect(page.getByText("Groceries", { exact: true })).toBeHidden()
+  await expect(page.getByRole("status").filter({ hasText: /^1 note$/ })).toBeAttached()
   await expectAccessible(page)
 })
 

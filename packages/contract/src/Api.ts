@@ -30,19 +30,22 @@ export class EdgeGuard extends HttpApiMiddleware.Service<EdgeGuard>()("app/EdgeG
   error: [Forbidden, TooManyRequests],
 }) {}
 
-export class SystemApi extends HttpApiGroup.make("system", { topLevel: true }).add(
-  HttpApiEndpoint.get("health", "/health", {
-    success: Schema.Struct({ status: Schema.Literal("ok"), version: Schema.String }),
-  }),
-  HttpApiEndpoint.get("ready", "/ready", {
-    success: Schema.Struct({ status: Schema.Literal("ready") }),
-    error: ServiceUnavailable,
-  }),
-) {}
+export class SystemApi extends HttpApiGroup.make("system", { topLevel: true })
+  .add(
+    HttpApiEndpoint.get("health", "/health", {
+      success: Schema.Struct({ status: Schema.Literal("ok"), version: Schema.String }),
+    }),
+    HttpApiEndpoint.get("ready", "/ready", {
+      success: Schema.Struct({ status: Schema.Literal("ready") }),
+      error: ServiceUnavailable,
+    }),
+  )
+  .annotateMerge(OpenApi.annotations({ title: "System", description: "Liveness and readiness" })) {}
 
 export class MeApi extends HttpApiGroup.make("me")
   .add(HttpApiEndpoint.get("get", "/me", { success: CurrentUserView }))
-  .middleware(Authenticated) {}
+  .middleware(Authenticated)
+  .annotateMerge(OpenApi.annotations({ title: "Account", description: "The signed-in user" })) {}
 
 export class NotesApi extends HttpApiGroup.make("notes")
   .add(
