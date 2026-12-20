@@ -1,31 +1,47 @@
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/solid/segmented-control"
-import { createSignal, onSettled } from "solid-js"
+import { createSignal, For, onSettled } from "solid-js"
 
-export type Theme = "system" | "light" | "dark"
+export const themes = ["system", "light", "dark", "darker"] as const
+
+export type Theme = (typeof themes)[number]
+
+type StoredTheme = Exclude<Theme, "system">
 
 const STORAGE_KEY = "theme"
+
+const stored = themes.filter((theme): theme is StoredTheme => theme !== "system")
+
+const isStored = (value: string | null): value is StoredTheme =>
+  (stored as ReadonlyArray<string | null>).includes(value)
 
 const apply = (theme: Theme) => {
   if (theme === "system") document.documentElement.removeAttribute("data-theme")
   else document.documentElement.dataset.theme = theme
 }
 
-export type ThemeToggleLabels = { label: string; system: string; light: string; dark: string }
+export type ThemeToggleLabels = {
+  label: string
+  system: string
+  light: string
+  dark: string
+  darker?: string
+}
 
-const defaultLabels: ThemeToggleLabels = {
+const defaultLabels: Required<ThemeToggleLabels> = {
   label: "Theme",
   system: "Auto",
   light: "Light",
   dark: "Dark",
+  darker: "Darker",
 }
 
 export function ThemeToggle(props: { labels?: ThemeToggleLabels }) {
-  const labels = () => props.labels ?? defaultLabels
+  const labels = (): Required<ThemeToggleLabels> => ({ ...defaultLabels, ...props.labels })
   const [theme, setTheme] = createSignal<Theme>("system")
 
   onSettled(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === "light" || stored === "dark") setTheme(stored)
+    const value = localStorage.getItem(STORAGE_KEY)
+    if (isStored(value)) setTheme(value)
   })
 
   const choose = (next: Theme) => {
@@ -41,17 +57,15 @@ export function ThemeToggle(props: { labels?: ThemeToggleLabels }) {
       value={theme()}
       onValueChange={(value) => choose((value ?? "system") as Theme)}
     >
-      <SegmentedControlItem value="system" class="min-h-8 min-w-12">
-        {labels().system}
-      </SegmentedControlItem>
-      <SegmentedControlItem value="light" class="min-h-8 min-w-12">
-        {labels().light}
-      </SegmentedControlItem>
-      <SegmentedControlItem value="dark" class="min-h-8 min-w-12">
-        {labels().dark}
-      </SegmentedControlItem>
+      <For each={themes}>
+        {(value) => (
+          <SegmentedControlItem value={value} class="min-h-8 min-w-12">
+            {labels()[value]}
+          </SegmentedControlItem>
+        )}
+      </For>
     </SegmentedControl>
   )
 }
 
-export const themeBootScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`
+export const themeBootScript = `try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(stored)}.indexOf(t)>-1)document.documentElement.dataset.theme=t}catch(e){}`

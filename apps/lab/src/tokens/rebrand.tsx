@@ -81,14 +81,14 @@ function Rebrand() {
 
   return (
     <div class="grid gap-6">
-      <p class="max-w-prose text-sm text-muted-fg">
+      <p class="max-w-prose text-sm text-muted-foreground">
         Preview a rebrand live across every page of the lab. Nothing is saved: copy the result into{" "}
         <code class="font-mono">packages/ui/src/tokens.css</code> when you like it, then check the
         Colours page for contrast.
       </p>
       <div class="grid gap-6 lg:grid-cols-2">
-        <section class="grid content-start gap-5 rounded-lg border border-border bg-surface p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-fg uppercase">Knobs</h2>
+        <section class="grid content-start gap-5 rounded-lg border border-border bg-card p-5">
+          <h2 class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Knobs</h2>
           <For each={KNOBS}>
             {(knob) => (
               <KnobSlider
@@ -106,8 +106,8 @@ function Rebrand() {
           </div>
           <pre class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs">{css()}</pre>
         </section>
-        <section class="grid content-start gap-4 rounded-lg border border-border bg-surface p-5">
-          <h2 class="text-xs font-medium tracking-wide text-muted-fg uppercase">Preview</h2>
+        <section class="grid content-start gap-4 rounded-lg border border-border bg-card p-5">
+          <h2 class="text-xs font-medium tracking-wide text-muted-foreground uppercase">Preview</h2>
           <div class="flex flex-wrap gap-3">
             <Button data-variant="solid">Save changes</Button>
             <Button>Cancel</Button>
@@ -125,7 +125,7 @@ function Rebrand() {
           </label>
           <div class="rounded-md bg-muted p-4 text-sm">
             <p class="font-medium">Muted panel</p>
-            <p class="text-muted-fg">Secondary text sits on muted surfaces.</p>
+            <p class="text-muted-foreground">Secondary text sits on muted surfaces.</p>
             <a href="#/colors" class="text-primary underline">
               Check contrast
             </a>

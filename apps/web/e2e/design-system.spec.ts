@@ -21,7 +21,7 @@ test("the theme toggle switches the page and components to dark", async ({ page 
   const lightPage = await html.evaluate(background)
   const lightButton = await submit.evaluate(background)
 
-  await page.getByRole("radio", { name: "Dark" }).click()
+  await page.getByRole("radio", { name: "Dark", exact: true }).click()
 
   await expect(html).toHaveAttribute("data-theme", "dark")
   await expect.poll(() => html.evaluate(background)).not.toBe(lightPage)
@@ -29,4 +29,19 @@ test("the theme toggle switches the page and components to dark", async ({ page 
 
   await page.reload()
   await expect(html).toHaveAttribute("data-theme", "dark")
+})
+
+test("the Darker theme turns the page near black and survives a reload", async ({ page }) => {
+  await page.goto("/")
+  const html = page.locator("html")
+  await page.getByRole("radio", { name: "Dark", exact: true }).click()
+  const dark = await html.evaluate(background)
+
+  await page.getByRole("radio", { name: "Darker" }).click()
+
+  await expect(html).toHaveAttribute("data-theme", "darker")
+  await expect.poll(() => html.evaluate(background)).not.toBe(dark)
+  await expect.poll(() => html.evaluate(background)).toBe("oklch(0 0 0)")
+  await page.reload()
+  await expect(html).toHaveAttribute("data-theme", "darker")
 })

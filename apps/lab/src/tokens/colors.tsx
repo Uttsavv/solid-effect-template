@@ -14,48 +14,53 @@ const SCHEMES: ReadonlyArray<Scheme> = ["light", "dark"]
 type Pair = { label: string; fg: string; bg: string; minimum: number }
 
 const PAIRS: ReadonlyArray<Pair> = [
-  { label: "Text on background", fg: "var(--ds-fg)", bg: "var(--ds-bg)", minimum: 4.5 },
-  { label: "Text on surface", fg: "var(--ds-fg)", bg: "var(--ds-surface)", minimum: 4.5 },
-  { label: "Muted text on background", fg: "var(--ds-muted-fg)", bg: "var(--ds-bg)", minimum: 4.5 },
-  { label: "Muted text on muted", fg: "var(--ds-muted-fg)", bg: "var(--ds-muted)", minimum: 4.5 },
+  { label: "Text on background", fg: "var(--foreground)", bg: "var(--background)", minimum: 4.5 },
+  { label: "Text on surface", fg: "var(--foreground)", bg: "var(--card)", minimum: 4.5 },
+  {
+    label: "Muted text on background",
+    fg: "var(--muted-foreground)",
+    bg: "var(--background)",
+    minimum: 4.5,
+  },
+  { label: "Muted text on muted", fg: "var(--muted-foreground)", bg: "var(--muted)", minimum: 4.5 },
   {
     label: "Primary text on background",
-    fg: "var(--ds-primary)",
-    bg: "var(--ds-bg)",
+    fg: "var(--primary)",
+    bg: "var(--background)",
     minimum: 4.5,
   },
   {
     label: "Text on primary",
-    fg: "var(--ds-primary-fg)",
-    bg: "var(--ds-primary)",
+    fg: "var(--primary-foreground)",
+    bg: "var(--primary)",
     minimum: 4.5,
   },
   {
     label: "Text on primary, hovered",
-    fg: "var(--ds-primary-fg)",
-    bg: "color-mix(in oklab, var(--ds-primary) 85%, var(--ds-bg))",
+    fg: "var(--primary-foreground)",
+    bg: "color-mix(in oklab, var(--primary) 85%, var(--background))",
     minimum: 4.5,
   },
   {
     label: "Destructive text on background",
-    fg: "var(--ds-destructive)",
-    bg: "var(--ds-bg)",
+    fg: "var(--destructive)",
+    bg: "var(--background)",
     minimum: 4.5,
   },
   {
     label: "Destructive button text",
-    fg: "var(--ds-destructive)",
-    bg: "color-mix(in oklab, var(--ds-destructive) 8%, var(--ds-bg))",
+    fg: "var(--destructive)",
+    bg: "color-mix(in oklab, var(--destructive) 8%, var(--background))",
     minimum: 4.5,
   },
   {
     label: "Destructive button text, hovered",
-    fg: "var(--ds-destructive)",
-    bg: "color-mix(in oklab, var(--ds-destructive) 14%, var(--ds-bg))",
+    fg: "var(--destructive)",
+    bg: "color-mix(in oklab, var(--destructive) 14%, var(--background))",
     minimum: 4.5,
   },
-  { label: "Success on background", fg: "var(--ds-success)", bg: "var(--ds-bg)", minimum: 3 },
-  { label: "Input edge on background", fg: "var(--ds-input)", bg: "var(--ds-bg)", minimum: 3 },
+  { label: "Success on background", fg: "var(--success)", bg: "var(--background)", minimum: 3 },
+  { label: "Input edge on background", fg: "var(--input)", bg: "var(--background)", minimum: 3 },
 ]
 
 function Swatch(props: { token: string; scheme: Scheme; value: string }) {
@@ -65,7 +70,7 @@ function Swatch(props: { token: string; scheme: Scheme; value: string }) {
         class="size-10 shrink-0 rounded-md border border-border"
         style={{ "color-scheme": props.scheme, "background-color": `var(${props.token})` }}
       />
-      <code class="font-mono text-xs text-muted-fg">{props.value}</code>
+      <code class="font-mono text-xs text-muted-foreground">{props.value}</code>
     </div>
   )
 }
@@ -94,14 +99,14 @@ function Colors() {
 
   return (
     <div class="grid gap-8">
-      <p class="max-w-prose text-sm text-muted-fg">
+      <p class="max-w-prose text-sm text-muted-foreground">
         Every colour in <code class="font-mono">packages/ui/src/tokens.css</code>, resolved in both
         themes. Changes on the Rebrand page show here live.
       </p>
       <table class="w-full border-collapse text-sm">
         <caption class="pb-3 text-start font-medium">Contrast</caption>
         <thead>
-          <tr class="border-b border-border text-start text-muted-fg">
+          <tr class="border-b border-border text-start text-muted-foreground">
             <th scope="col" class="py-2 text-start font-medium">
               Pair
             </th>
@@ -139,7 +144,7 @@ function Colors() {
       <table class="w-full border-collapse text-sm">
         <caption class="pb-3 text-start font-medium">Colour tokens</caption>
         <thead>
-          <tr class="border-b border-border text-muted-fg">
+          <tr class="border-b border-border text-muted-foreground">
             <th scope="col" class="py-2 text-start font-medium">
               Token
             </th>
@@ -161,7 +166,7 @@ function Colors() {
                 <th scope="row" class="py-2 text-start font-mono text-xs font-normal">
                   {row.token}
                 </th>
-                <td class="py-2 font-mono text-xs text-muted-fg">
+                <td class="py-2 font-mono text-xs text-muted-foreground">
                   {row.utility ? `*-${row.utility}` : "—"}
                 </td>
                 <For each={row.values} keyed={false}>

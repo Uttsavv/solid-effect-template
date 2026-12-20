@@ -9,6 +9,7 @@ export function SignUp() {
   return (
     <AuthForm
       title={t("auth.signUpTitle")}
+      description={t("auth.signUpDescription")}
       submitLabel={t("auth.signUp")}
       schema={SignUpInput}
       messages={{

@@ -25,3 +25,4 @@ Template: copy `0000-template.md`.
 | 0015 | [Development lab](0015-dev-lab.md)                                  | Accepted |
 | 0016 | [Per-domain config, env parity and setup](0016-config-and-setup.md) | Accepted |
 | 0017 | [Security-only dependency updates](0017-security-only-updates.md)   | Accepted |
+| 0018 | [solid-ui components and shadcn tokens](0018-solid-ui-theme.md)     | Accepted |

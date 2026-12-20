@@ -6,12 +6,12 @@ export type Scheme = "light" | "dark"
 
 const unique = (matches: Iterable<RegExpMatchArray>) => [...new Set([...matches].map((m) => m[1]!))]
 
-export const colorTokens = unique(tokensCss.matchAll(/(--ds-[\w-]+)\s*:/g)).filter(
-  (name) => !name.startsWith("--ds-font"),
+export const colorTokens = unique(
+  tokensCss.matchAll(/^\s*(--(?!ui-|brand-|neutral-|font-|text-|radius|density)[\w-]+)\s*:/gm),
 )
 
 export const utilityOf = new Map(
-  [...stylesCss.matchAll(/--color-([\w-]+):\s*var\((--ds-[\w-]+)\)/g)].map((m) => [m[2]!, m[1]!]),
+  [...stylesCss.matchAll(/--color-([\w-]+):\s*var\((--[\w-]+)\)/g)].map((m) => [m[2]!, m[1]!]),
 )
 
 export const resolveColor = (value: string, scheme: Scheme) => {
