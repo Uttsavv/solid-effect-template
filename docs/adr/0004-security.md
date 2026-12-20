@@ -38,8 +38,10 @@ cross-site form and fetch attacks. Better Auth applies its own origin check to
 page, so credentials never reach the renderer.
 
 **Limits.** The API limits every client IP (default 300 per minute) with
-`HttpMiddleware.rateLimit`. Sign-in is limited per account (10 per 15
-minutes) as well as per IP. Better Auth limits sign-in to 5 and sign-up to 3
+`HttpMiddleware.rateLimit`. Sign-in is limited per email and client IP
+(10 per 15 minutes), so a stranger guessing from elsewhere cannot lock the
+owner out, and per email across all IPs (100 per hour) to slow distributed
+guessing. Better Auth limits sign-in to 5 and sign-up to 3
 per minute per IP, stored in Postgres so they hold across replicas. The other
 limit stores are in memory: switch to `RateLimiter.layerStoreRedis` before
 running more than one replica. When the limiter store fails, `/api/auth/*`
