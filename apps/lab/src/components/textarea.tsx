@@ -14,4 +14,4 @@ function Textareas() {
   )
 }
 
-export default { group: "Forms", title: "Textarea", view: Textareas } satisfies Story
+export default { group: "Inputs", title: "Textarea", view: Textareas } satisfies Story

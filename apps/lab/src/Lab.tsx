@@ -7,7 +7,7 @@ import { Toggle } from "@ui-sdk/solid/toggle"
 import { createMemo, createSignal, Errored, For, onSettled, Show } from "solid-js"
 import { Annotator, NotesPanel } from "./annotate/Annotator.tsx"
 import { loadNotes, notes } from "./annotate/notes.ts"
-import { type Entry, entries, groups } from "./catalog.ts"
+import { type Entry, entries, sections } from "./catalog.ts"
 
 const idFromHash = () => location.hash.replace(/^#\/?/, "") || (entries[0]?.id ?? "")
 
@@ -62,9 +62,11 @@ export function Lab() {
   const visible = createMemo(() => {
     const query = filter().trim().toLowerCase()
     const list = query
-      ? entries.filter((e) => `${e.group} ${e.title}`.toLowerCase().includes(query))
+      ? entries.filter((e) =>
+          `${e.section} ${e.group ?? ""} ${e.title}`.toLowerCase().includes(query),
+        )
       : entries
-    return groups(list)
+    return sections(list)
   })
 
   const entry = createMemo<Entry | undefined>(() => entries.find((e) => e.id === current()))
@@ -92,22 +94,25 @@ export function Lab() {
     >
       <aside
         data-lab-chrome
-        class="grid content-start gap-3 border-b border-border bg-surface pb-3 md:sticky md:top-0 md:h-dvh md:grid-rows-[auto_auto_1fr] md:overflow-hidden md:border-e md:border-b-0 md:pb-0"
+        class="grid content-start gap-3 border-b border-border bg-card pb-3 md:sticky md:top-0 md:h-dvh md:grid-rows-[auto_auto_1fr] md:overflow-hidden md:border-e md:border-b-0 md:pb-0"
       >
         <div class="flex items-baseline justify-between px-4 pt-4">
-          <a href="#/" class="text-[15px] font-semibold tracking-tight text-fg no-underline">
+          <a
+            href="#/"
+            class="text-[15px] font-semibold tracking-tight text-foreground no-underline"
+          >
             Lab
           </a>
-          <span class="text-xs text-muted-fg tabular-nums max-md:hidden">
-            {entries.length} stories
+          <span class="text-xs text-muted-foreground tabular-nums max-md:hidden">
+            {entries.length} pages
           </span>
           <Button
             class="min-h-8 md:hidden"
             aria-expanded={menuOpen() ? "true" : "false"}
-            aria-controls="lab-stories"
+            aria-controls="lab-pages"
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen() ? "Hide stories" : "Stories"}
+            {menuOpen() ? "Hide pages" : "Pages"}
           </Button>
         </div>
         <div
@@ -117,31 +122,31 @@ export function Lab() {
           <Input
             ref={(el: HTMLInputElement) => (search = el)}
             type="search"
-            aria-label="Filter stories"
+            aria-label="Filter pages"
             aria-keyshortcuts="/"
-            placeholder="Filter stories"
+            placeholder="Filter pages"
             class="w-full pe-8"
             value={filter()}
             onValueChange={(value) => setFilter(value)}
           />
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute end-5 top-1/2 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-[11px] text-muted-fg"
+            class="pointer-events-none absolute end-5 top-1/2 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-[11px] text-muted-foreground"
           >
             /
           </span>
         </div>
         <nav
-          id="lab-stories"
-          aria-label="Stories"
+          id="lab-pages"
+          aria-label="Pages"
           data-open={menuOpen() ? "" : undefined}
           class="grid content-start gap-5 overflow-y-auto px-3 pb-6 max-md:hidden max-md:max-h-[60dvh] max-md:data-[open]:grid"
         >
           <For
             each={visible()}
             fallback={
-              <div class="grid justify-items-start gap-2 px-2 py-4 text-sm text-muted-fg">
-                <p>No stories match “{filter().trim()}”.</p>
+              <div class="grid justify-items-start gap-2 px-2 py-4 text-sm text-muted-foreground">
+                <p>No pages match “{filter().trim()}”.</p>
                 <Button
                   class="min-h-8"
                   onClick={() => {
@@ -155,35 +160,44 @@ export function Lab() {
             }
           >
             {(section) => (
-              <section class="grid gap-0.5" aria-labelledby={`group-${section.group}`}>
+              <section class="grid gap-2" aria-labelledby={`section-${section.name}`}>
                 <h2
-                  id={`group-${section.group}`}
-                  class="px-2 pb-1 text-xs font-medium text-muted-fg"
+                  id={`section-${section.name}`}
+                  class="px-2 text-[13px] font-semibold text-foreground"
                 >
-                  {section.group}
+                  {section.name}
                 </h2>
-                <ul class="grid gap-px">
-                  <For each={section.entries}>
-                    {(story) => (
-                      <li>
-                        <a
-                          href={`#/${story.id}`}
-                          onClick={() => setMenuOpen(false)}
-                          aria-current={story.id === current() ? "page" : undefined}
-                          class="flex min-h-8 items-center justify-between rounded-md px-2 text-[13px] text-fg no-underline transition-colors hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
-                        >
-                          {story.title}
-                          <Show when={notes().some((n) => n.story === story.id)}>
-                            <span
-                              aria-hidden="true"
-                              class="size-1.5 shrink-0 rounded-full bg-primary"
-                            />
-                          </Show>
-                        </a>
-                      </li>
-                    )}
-                  </For>
-                </ul>
+                <For each={section.groups}>
+                  {(group) => (
+                    <div class="grid gap-0.5">
+                      <Show when={group.name}>
+                        <h3 class="px-2 pt-1 text-xs text-muted-foreground">{group.name}</h3>
+                      </Show>
+                      <ul class="grid gap-px">
+                        <For each={group.entries}>
+                          {(story) => (
+                            <li>
+                              <a
+                                href={`#/${story.id}`}
+                                onClick={() => setMenuOpen(false)}
+                                aria-current={story.id === current() ? "page" : undefined}
+                                class="flex min-h-8 items-center justify-between rounded-md px-2 text-[13px] text-foreground no-underline transition-colors hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
+                              >
+                                {story.title}
+                                <Show when={notes().some((n) => n.story === story.id)}>
+                                  <span
+                                    aria-hidden="true"
+                                    class="size-1.5 shrink-0 rounded-full bg-primary"
+                                  />
+                                </Show>
+                              </a>
+                            </li>
+                          )}
+                        </For>
+                      </ul>
+                    </div>
+                  )}
+                </For>
               </section>
             )}
           </For>
@@ -193,7 +207,7 @@ export function Lab() {
       <div class="flex min-w-0 flex-col">
         <header
           data-lab-chrome
-          class="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-bg/85 px-4 py-2.5 backdrop-blur md:px-6"
+          class="sticky top-0 z-30 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border bg-background/85 px-4 py-2.5 backdrop-blur md:px-6"
         >
           <SegmentedControl
             aria-label="Canvas width"
@@ -230,7 +244,7 @@ export function Lab() {
             >
               Annotate
               <Show when={notes().length > 0}>
-                <span class="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-fg tabular-nums">
+                <span class="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums">
                   {notes().length}
                 </span>
               </Show>
@@ -254,7 +268,7 @@ export function Lab() {
         <main
           data-lab-canvas
           data-ground={canvas().ground}
-          class="flex-1 px-4 py-6 md:px-6 md:py-8 data-[ground=grid]:bg-[radial-gradient(var(--ds-border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
+          class="flex-1 px-4 py-6 md:px-6 md:py-8 data-[ground=grid]:bg-[radial-gradient(var(--border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
         >
           <div
             class="mx-auto grid content-start gap-8 transition-[max-width] duration-200 ease-out"
@@ -262,18 +276,30 @@ export function Lab() {
           >
             <Show
               when={entry()}
-              fallback={<h1 class="text-2xl font-semibold tracking-tight">No story here</h1>}
+              fallback={<h1 class="text-2xl font-semibold tracking-tight">No page here</h1>}
             >
               {(found) => (
                 <>
-                  <hgroup class="grid gap-1.5">
-                    <h1 class="text-2xl font-semibold tracking-tight">{found().title}</h1>
-                    <p class="flex flex-wrap items-center gap-x-2 text-sm text-muted-fg">
-                      <span>{found().group}</span>
-                      <span aria-hidden="true">·</span>
-                      <code class="font-mono text-xs">{found().source}</code>
+                  <header class="grid gap-2">
+                    <p class="text-sm text-muted-foreground">
+                      {found().section}
+                      <Show when={found().group}>
+                        {(group) => (
+                          <>
+                            <span aria-hidden="true"> / </span>
+                            {group()}
+                          </>
+                        )}
+                      </Show>
                     </p>
-                  </hgroup>
+                    <h1 class="text-3xl font-semibold tracking-tight">{found().title}</h1>
+                    <Show when={found().summary}>
+                      {(summary) => (
+                        <p class="max-w-prose text-base text-muted-foreground">{summary()}</p>
+                      )}
+                    </Show>
+                    <p class="font-mono text-xs text-muted-foreground">{found().source}</p>
+                  </header>
                   <Errored
                     fallback={(error) => (
                       <p
@@ -281,7 +307,7 @@ export function Lab() {
                         data-story-error
                         class="rounded-lg border border-destructive/40 p-4 text-sm text-destructive"
                       >
-                        This story failed to render: {String(error())}
+                        This page failed to render: {String(error())}
                       </p>
                     )}
                   >

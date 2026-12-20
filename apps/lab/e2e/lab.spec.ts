@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 
-const ids = ["tokens", "stories"].flatMap((dir) =>
+const ids = ["foundations", "components", "patterns", "tools"].flatMap((dir) =>
   readdirSync(new URL(`../src/${dir}`, import.meta.url))
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => file.replace(/\.tsx$/, "")),
@@ -54,10 +54,10 @@ test("the rebrand knobs restyle components live", async ({ page }) => {
 
 test("the filter narrows the story list", async ({ page }) => {
   await page.goto("/")
-  const filter = page.getByRole("searchbox", { name: "Filter stories" })
+  const filter = page.getByRole("searchbox", { name: "Filter pages" })
   expect((await filter.boundingBox())?.height).toBeGreaterThanOrEqual(30)
   await filter.fill("dialog")
-  const links = page.getByRole("navigation", { name: "Stories" }).getByRole("link")
+  const links = page.getByRole("navigation", { name: "Pages" }).getByRole("link")
   await expect(links).toHaveText(["Alert dialog", "Dialog"])
 })
 
@@ -106,7 +106,7 @@ for (const scheme of ["light", "dark"] as const) {
 
     await notes.getByRole("button", { name: "Copy for agent" }).click()
     const copied = await page.evaluate(() => navigator.clipboard.readText())
-    expect(copied).toContain("apps/lab/src/stories/button.tsx")
+    expect(copied).toContain("apps/lab/src/components/button.tsx")
     expect(copied).toContain('button "Solid"')
     expect(copied).toContain("Make this the first button")
 
@@ -127,15 +127,15 @@ test("canvas width and background persist", async ({ page }) => {
   await expect(page.getByRole("main")).toHaveAttribute("data-ground", "grid")
 })
 
-test("on a phone the story list folds away and nothing scrolls sideways", async ({ page }) => {
+test("on a phone the page list folds away and nothing scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/#/button")
-  const nav = page.getByRole("navigation", { name: "Stories" })
+  const nav = page.getByRole("navigation", { name: "Pages" })
   await expect(nav).toBeHidden()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
-  await page.getByRole("button", { name: "Stories" }).click()
-  await page.getByRole("searchbox", { name: "Filter stories" }).fill("nothing like this")
-  await expect(nav.getByText("No stories match")).toBeVisible()
+  await page.getByRole("button", { name: "Pages" }).click()
+  await page.getByRole("searchbox", { name: "Filter pages" }).fill("nothing like this")
+  await expect(nav.getByText("No pages match")).toBeVisible()
   await nav.getByRole("button", { name: "Clear filter" }).click()
   await nav.getByRole("link", { name: "Dialog", exact: true }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Dialog" })).toBeVisible()

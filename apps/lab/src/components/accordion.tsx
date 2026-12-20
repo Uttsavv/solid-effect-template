@@ -34,4 +34,4 @@ function Accordions() {
   )
 }
 
-export default { group: "Display", title: "Accordion", view: Accordions } satisfies Story
+export default { group: "Data display", title: "Accordion", view: Accordions } satisfies Story

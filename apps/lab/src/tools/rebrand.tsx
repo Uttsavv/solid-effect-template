@@ -136,4 +136,9 @@ function Rebrand() {
   )
 }
 
-export default { group: "Tokens", title: "Rebrand", view: Rebrand } satisfies Story
+export default {
+  title: "Rebrand",
+  summary:
+    "Turn the brand knobs and watch every page of the lab update, then copy the CSS into tokens.css.",
+  view: Rebrand,
+} satisfies Story

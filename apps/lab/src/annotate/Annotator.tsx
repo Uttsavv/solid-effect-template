@@ -66,7 +66,7 @@ function Composer(props: { draft: Draft; onDone: () => void; entry: Entry }) {
       role="dialog"
       aria-label="Add a note"
       data-lab-annotator
-      class="fixed z-[60] grid w-80 gap-3 rounded-xl border border-border bg-surface p-3 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.22)]"
+      class="fixed z-[60] grid w-80 gap-3 rounded-xl border border-border bg-card p-3 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_12px_32px_-8px_rgb(0_0_0/0.22)]"
       style={position()}
       onSubmit={submit}
       onKeyDown={(event) => {
@@ -80,7 +80,7 @@ function Composer(props: { draft: Draft; onDone: () => void; entry: Entry }) {
         }
       }}
     >
-      <p class="truncate font-mono text-xs text-muted-fg">{props.draft.target}</p>
+      <p class="truncate font-mono text-xs text-muted-foreground">{props.draft.target}</p>
       <Textarea
         ref={(el: HTMLTextAreaElement) => (field = el)}
         aria-label="Note"
@@ -90,7 +90,7 @@ function Composer(props: { draft: Draft; onDone: () => void; entry: Entry }) {
         onValueChange={(value: string) => setText(value)}
       />
       <div class="flex items-center justify-between gap-2">
-        <span class="text-xs text-muted-fg">⌘ Enter to add</span>
+        <span class="text-xs text-muted-foreground">⌘ Enter to add</span>
         <div class="flex gap-2">
           <Button type="button" onClick={() => props.onDone()}>
             Cancel
@@ -196,7 +196,7 @@ export function Annotator(props: {
             class="pointer-events-none fixed z-50 rounded-sm outline-2 outline-primary outline-dashed"
             style={box(rect())}
           >
-            <span class="absolute -top-6 start-0 max-w-72 truncate rounded-md bg-fg px-1.5 py-0.5 font-mono text-[11px] text-bg">
+            <span class="absolute -top-6 start-0 max-w-72 truncate rounded-md bg-foreground px-1.5 py-0.5 font-mono text-[11px] text-background">
               {describe(hovered()!)}
             </span>
           </div>
@@ -219,7 +219,7 @@ export function Annotator(props: {
                 type="button"
                 aria-label={`Note ${pin().index + 1}: ${pin().note}`}
                 aria-pressed={selected() === pin().id ? "true" : "false"}
-                class="fixed z-50 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-fg shadow-sm ring-2 ring-bg tabular-nums"
+                class="fixed z-50 grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-foreground shadow-sm ring-2 ring-background tabular-nums"
                 style={{ top: `${rect().top}px`, left: `${rect().right}px` }}
                 onClick={() => {
                   const id = pin().id
@@ -258,14 +258,14 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
     <aside
       aria-labelledby="notes-heading"
       data-lab-annotator
-      class="grid grid-rows-[auto_1fr_auto] border-t border-border bg-surface max-lg:max-h-[50dvh] lg:sticky lg:top-0 lg:h-dvh lg:border-s lg:border-t-0"
+      class="grid grid-rows-[auto_1fr_auto] border-t border-border bg-card max-lg:max-h-[50dvh] lg:sticky lg:top-0 lg:h-dvh lg:border-s lg:border-t-0"
     >
       <header class="grid gap-1 border-b border-border px-4 py-3">
         <h2 id="notes-heading" class="text-sm font-semibold">
           Notes
-          <span class="ms-1.5 font-normal text-muted-fg tabular-nums">{here().length}</span>
+          <span class="ms-1.5 font-normal text-muted-foreground tabular-nums">{here().length}</span>
         </h2>
-        <p class="text-xs text-muted-fg">
+        <p class="text-xs text-muted-foreground">
           Click anything on the page to leave a note. Press Esc to stop.
         </p>
       </header>
@@ -273,7 +273,9 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
         <For
           each={here()}
           fallback={
-            <li class="px-2 py-6 text-center text-sm text-muted-fg">No notes on this story yet.</li>
+            <li class="px-2 py-6 text-center text-sm text-muted-foreground">
+              No notes on this story yet.
+            </li>
           }
         >
           {(note, index) => (
@@ -284,19 +286,19 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
               <div class="flex items-center gap-2">
                 <button
                   type="button"
-                  class="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-fg tabular-nums"
+                  class="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums"
                   aria-label={`Show note ${index() + 1} on the page`}
                   onClick={() => setSelected((id) => (id === note.id ? undefined : note.id))}
                 >
                   {index() + 1}
                 </button>
-                <code class="min-w-0 flex-1 truncate font-mono text-xs text-muted-fg">
+                <code class="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
                   {note.target}
                 </code>
                 <button
                   type="button"
                   aria-label={`Remove note ${index() + 1}`}
-                  class="rounded-md px-1.5 text-sm text-muted-fg hover:bg-bg hover:text-fg"
+                  class="rounded-md px-1.5 text-sm text-muted-foreground hover:bg-background hover:text-foreground"
                   onClick={() => removeNote(note.id)}
                 >
                   ✕
@@ -309,7 +311,7 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
       </ol>
       <footer class="grid gap-2 border-t border-border p-3">
         <Show when={elsewhere() > 0}>
-          <p class="text-xs text-muted-fg">
+          <p class="text-xs text-muted-foreground">
             {elsewhere()} more {elsewhere() === 1 ? "note" : "notes"} on other stories, included in
             the copy.
           </p>

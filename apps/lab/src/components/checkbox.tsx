@@ -33,4 +33,4 @@ function Checkboxes() {
   )
 }
 
-export default { group: "Forms", title: "Checkbox", view: Checkboxes } satisfies Story
+export default { group: "Inputs", title: "Checkbox", view: Checkboxes } satisfies Story
