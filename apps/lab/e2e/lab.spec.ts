@@ -83,6 +83,41 @@ for (const { id, trigger, opened } of OPENERS) {
   }
 }
 
+for (const scheme of ["light", "dark"] as const) {
+  test(`annotate mode records notes and passes axe in ${scheme}`, async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    await page.emulateMedia({ colorScheme: scheme })
+    await page.goto("/#/button")
+    await page.getByRole("button", { name: "Annotate" }).click()
+
+    await page.getByRole("main").getByRole("button", { name: "Secondary", exact: true }).click()
+    await expect(page.getByRole("button", { name: "Secondary", exact: true })).toBeVisible()
+    await page.getByRole("textbox", { name: "Note" }).fill("Make this the first button")
+    await expect(page.getByRole("dialog", { name: "Add a note" })).toBeVisible()
+    await expectAccessible(page)
+    await page.getByRole("button", { name: "Add note" }).click()
+
+    const notes = page.getByRole("complementary", { name: /Notes/ })
+    await expect(notes.getByText("Make this the first button")).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: "Note 1: Make this the first button" }),
+    ).toBeVisible()
+    await expectAccessible(page)
+
+    await notes.getByRole("button", { name: "Copy for agent" }).click()
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toContain("apps/lab/src/components/button.tsx")
+    expect(copied).toContain('button "Secondary"')
+    expect(copied).toContain("Make this the first button")
+
+    await page.reload()
+    await page.getByRole("button", { name: "Annotate" }).click()
+    await expect(notes.getByText("Make this the first button")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(notes).toHaveCount(0)
+  })
+}
+
 test("canvas width and background persist", async ({ page }) => {
   await page.goto("/#/button")
   await page.getByRole("radio", { name: "Phone" }).click()

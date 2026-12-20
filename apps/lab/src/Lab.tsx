@@ -1,7 +1,10 @@
 import { Button, Input, ThemeToggle } from "@app/ui"
 import { Dynamic } from "@solidjs/web"
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/solid/segmented-control"
+import { Toggle } from "@ui-sdk/solid/toggle"
 import { createMemo, createSignal, Errored, For, onSettled, Show } from "solid-js"
+import { Annotator, NotesPanel } from "./annotate/Annotator.tsx"
+import { loadNotes, notes } from "./annotate/notes.ts"
 import { type Entry, entries, sections } from "./catalog.ts"
 
 const idFromHash = () => location.hash.replace(/^#\/?/, "") || (entries[0]?.id ?? "")
@@ -22,10 +25,12 @@ export function Lab() {
   const [filter, setFilter] = createSignal("")
   const [dir, setDir] = createSignal<"ltr" | "rtl">("ltr")
   const [canvas, setCanvas] = createSignal<Canvas>({ width: "fill", ground: "plain" })
+  const [annotating, setAnnotating] = createSignal(false)
   const [menuOpen, setMenuOpen] = createSignal(false)
   let search: HTMLInputElement | undefined
 
   onSettled(() => {
+    loadNotes()
     try {
       const stored = JSON.parse(localStorage.getItem(CANVAS_KEY) ?? "{}")
       setCanvas({
@@ -81,7 +86,10 @@ export function Lab() {
   }
 
   return (
-    <div class="grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr] md:grid-rows-none md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div
+      class="grid min-h-dvh grid-cols-1 grid-rows-[auto_1fr_auto] md:grid-rows-none md:grid-cols-[15rem_minmax(0,1fr)] lg:data-[notes]:grid-cols-[15rem_minmax(0,1fr)_20rem]"
+      data-notes={annotating() ? "" : undefined}
+    >
       <aside
         data-lab-chrome
         class="grid content-start gap-3 border-b border-border bg-card pb-3 md:sticky md:top-0 md:h-dvh md:grid-rows-[auto_auto_1fr] md:overflow-hidden md:border-e md:border-b-0 md:pb-0"
@@ -177,6 +185,12 @@ export function Lab() {
                                 class="flex min-h-8 items-center justify-between rounded-md px-2 text-[13px] text-foreground no-underline transition-colors hover:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium"
                               >
                                 {story.title}
+                                <Show when={notes().some((n) => n.story === story.id)}>
+                                  <span
+                                    aria-hidden="true"
+                                    class="size-1.5 shrink-0 rounded-full bg-primary"
+                                  />
+                                </Show>
                               </a>
                             </li>
                           )}
@@ -224,6 +238,18 @@ export function Lab() {
             </SegmentedControlItem>
           </SegmentedControl>
           <div class="flex flex-wrap items-center gap-x-4 gap-y-2 lg:ms-auto">
+            <Toggle
+              class={`${item} gap-2`}
+              pressed={annotating()}
+              onPressedChange={(pressed: boolean) => setAnnotating(pressed)}
+            >
+              Annotate
+              <Show when={notes().length > 0}>
+                <span class="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums">
+                  {notes().length}
+                </span>
+              </Show>
+            </Toggle>
             <SegmentedControl
               aria-label="Direction"
               value={dir()}
@@ -294,6 +320,11 @@ export function Lab() {
           </div>
         </main>
       </div>
+
+      <Show when={annotating()}>
+        <NotesPanel entry={entry()} />
+      </Show>
+      <Annotator active={annotating()} entry={entry()} onExit={() => setAnnotating(false)} />
     </div>
   )
 }
