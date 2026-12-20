@@ -16,6 +16,9 @@ COPY apps/api apps/api
 RUN pnpm --filter @app/api build
 
 FROM node:${NODE_VERSION}-alpine AS runtime
+RUN apk upgrade --no-cache \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/api/dist ./dist
