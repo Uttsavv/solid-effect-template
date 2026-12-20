@@ -52,7 +52,7 @@
   }
 
   .cn-button-variant-link {
-    @apply text-primary underline-offset-4 hover:underline;
+    @apply bg-transparent text-primary underline-offset-4 hover:underline;
   }
 
   .cn-button-size-xs {
