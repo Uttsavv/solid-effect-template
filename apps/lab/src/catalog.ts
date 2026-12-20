@@ -6,21 +6,22 @@ export type Story = {
   group?: string
   order?: number
   summary?: string
+  layout?: "full"
 }
 
 export type Entry = Story & { id: string; section: string; source: string }
 
 const SECTIONS = [
+  { folder: "theme", name: "Theme" },
   { folder: "foundations", name: "Foundations" },
   { folder: "components", name: "Components" },
   { folder: "patterns", name: "Patterns" },
-  { folder: "tools", name: "Tools" },
 ]
 
 const GROUP_ORDER = ["Inputs", "Actions", "Navigation", "Overlays", "Feedback", "Data display"]
 
 const modules = import.meta.glob<{ default: Story }>(
-  ["./foundations/*.tsx", "./components/*.tsx", "./patterns/*.tsx", "./tools/*.tsx"],
+  ["./theme/*.tsx", "./foundations/*.tsx", "./components/*.tsx", "./patterns/*.tsx"],
   { eager: true },
 )
 

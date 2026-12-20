@@ -9,7 +9,7 @@ const pages = (dir: string) =>
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => file.replace(/\.tsx$/, ""))
 
-const ids = ["foundations", "components", "patterns", "tools"].flatMap(pages)
+const ids = ["theme", "foundations", "components", "patterns"].flatMap(pages)
 
 const MIN = 44
 

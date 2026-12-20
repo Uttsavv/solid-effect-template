@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs"
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page, test } from "@playwright/test"
 
-const ids = ["foundations", "components", "patterns", "tools"].flatMap((dir) =>
+const ids = ["theme", "foundations", "components", "patterns"].flatMap((dir) =>
   readdirSync(new URL(`../src/${dir}`, import.meta.url))
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => file.replace(/\.tsx$/, "")),
@@ -34,22 +34,36 @@ for (const id of ids) {
   }
 }
 
-test("the rebrand knobs restyle components live", async ({ page }) => {
-  await page.goto("/#/rebrand")
-  const save = page.getByRole("button", { name: "Save changes" })
+test("the theme builder restyles the lab live and persists", async ({ page }) => {
+  await page.goto("/#/theme-builder")
+  const save = page.getByRole("main").getByRole("button", { name: "Save changes" })
   const before = await save.evaluate((el) => getComputedStyle(el).backgroundColor)
 
-  const chroma = page.getByRole("slider", { name: "brand.chroma" })
-  await chroma.focus()
-  await page.keyboard.press("PageUp")
-
+  await page.getByRole("button", { name: "Ocean" }).click()
   await expect(page.locator("html")).toHaveAttribute("style", /--brand-\d+/)
   await expect
     .poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor))
     .not.toBe(before)
 
+  await page.goto("/#/button")
+  await page.reload()
+  await expect(page.locator("html")).toHaveAttribute("style", /--brand-850:[^;]* 250/)
+
+  await page.goto("/#/theme-builder")
   await page.getByRole("button", { name: "Reset" }).click()
   await expect.poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before)
+})
+
+test("the showcase previews each theme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto("/#/theme-builder")
+  for (const theme of ["Dark", "Darker"] as const) {
+    await page
+      .getByRole("radiogroup", { name: "Preview theme" })
+      .getByRole("radio", { name: theme, exact: true })
+      .click()
+    await expectAccessible(page)
+  }
 })
 
 test("the filter narrows the story list", async ({ page }) => {

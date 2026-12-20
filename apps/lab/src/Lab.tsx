@@ -269,11 +269,14 @@ export function Lab() {
         <main
           data-lab-canvas
           data-ground={canvas().ground}
-          class="flex-1 px-4 py-6 md:px-6 md:py-8 data-[ground=grid]:bg-[radial-gradient(var(--border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
+          data-full={entry()?.layout === "full" ? "" : undefined}
+          class="flex-1 px-4 py-6 data-[full]:p-0 md:px-6 md:py-8 md:data-[full]:p-0 data-[ground=grid]:bg-[radial-gradient(var(--border)_1px,transparent_1px)] data-[ground=grid]:[background-size:16px_16px]"
         >
           <div
-            class="mx-auto grid content-start gap-8 transition-[max-width] duration-200 ease-out"
-            style={{ "max-width": maxWidth() ?? "72rem" }}
+            class="mx-auto grid h-full content-start gap-8 transition-[max-width] duration-200 ease-out"
+            style={{
+              "max-width": entry()?.layout === "full" ? "none" : (maxWidth() ?? "72rem"),
+            }}
           >
             <Show
               when={entry()}
@@ -281,26 +284,28 @@ export function Lab() {
             >
               {(found) => (
                 <>
-                  <header class="grid gap-2">
-                    <p class="text-sm text-muted-foreground">
-                      {found().section}
-                      <Show when={found().group}>
-                        {(group) => (
-                          <>
-                            <span aria-hidden="true"> / </span>
-                            {group()}
-                          </>
+                  <Show when={found().layout !== "full"}>
+                    <header class="grid gap-2">
+                      <p class="text-sm text-muted-foreground">
+                        {found().section}
+                        <Show when={found().group}>
+                          {(group) => (
+                            <>
+                              <span aria-hidden="true"> / </span>
+                              {group()}
+                            </>
+                          )}
+                        </Show>
+                      </p>
+                      <h1 class="text-3xl font-semibold tracking-tight">{found().title}</h1>
+                      <Show when={found().summary}>
+                        {(summary) => (
+                          <p class="max-w-prose text-base text-muted-foreground">{summary()}</p>
                         )}
                       </Show>
-                    </p>
-                    <h1 class="text-3xl font-semibold tracking-tight">{found().title}</h1>
-                    <Show when={found().summary}>
-                      {(summary) => (
-                        <p class="max-w-prose text-base text-muted-foreground">{summary()}</p>
-                      )}
-                    </Show>
-                    <p class="font-mono text-xs text-muted-foreground">{found().source}</p>
-                  </header>
+                      <p class="font-mono text-xs text-muted-foreground">{found().source}</p>
+                    </header>
+                  </Show>
                   <Errored
                     fallback={(error) => (
                       <p

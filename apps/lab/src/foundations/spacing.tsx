@@ -35,7 +35,7 @@ function Spacing() {
       </DocSection>
       <DocSection
         title="Density"
-        lead="--density runs from 0.75 to 1.25. Try it on the Rebrand page: controls, padding and gaps all follow."
+        lead="--density runs from 0.75 to 1.25. Try it in the Theme builder: controls, padding and gaps all follow."
       />
       <DocSection title="Usage">
         <Guidance
