@@ -1,0 +1,7 @@
+{
+  "extends": "@app/tsconfig/solid.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node", "@solidjs/vite-plugin/virtual-modules"]
+  },
+  "include": ["src", "e2e", "env.ts", "solid-env.d.ts", "vite.config.ts", "playwright.config.ts"]
+}

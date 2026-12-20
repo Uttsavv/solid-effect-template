@@ -1,0 +1,38 @@
+{
+  "name": "solid-effect-template",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "build": "pnpm -r --filter ./packages/* --filter ./apps/* build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @app/web test:e2e",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "db:generate": "pnpm --filter @app/api db:generate",
+    "db:migrate": "pnpm --filter @app/api db:migrate",
+    "bench": "pnpm --filter @app/bench bench",
+    "bench:load": "pnpm --filter @app/bench load",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "audit": "pnpm audit --prod --audit-level high",
+    "prepare": "lefthook install || true",
+    "bench:size": "pnpm --filter @app/bench size",
+    "check:comments": "node --experimental-strip-types scripts/comments.ts check",
+    "comments:ratchet": "node --experimental-strip-types scripts/comments.ts ratchet",
+    "comments:report": "node --experimental-strip-types scripts/comments.ts report"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "@changesets/cli": "catalog:",
+    "@types/node": "catalog:",
+    "lefthook": "catalog:",
+    "oxc-parser": "catalog:",
+    "typescript": "catalog:"
+  }
+}

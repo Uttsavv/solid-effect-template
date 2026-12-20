@@ -1,0 +1,24 @@
+{
+  "name": "@app/bench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node --experimental-strip-types src/micro.ts",
+    "load": "node --experimental-strip-types src/load.ts",
+    "size": "node --experimental-strip-types src/size.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@app/contract": "workspace:*",
+    "autocannon": "catalog:",
+    "effect": "catalog:",
+    "tinybench": "catalog:"
+  },
+  "devDependencies": {
+    "@app/tsconfig": "workspace:*",
+    "@types/autocannon": "^7.12.0",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

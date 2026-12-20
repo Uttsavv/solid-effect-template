@@ -1,0 +1,60 @@
+import { Context, Schema } from "effect"
+import {
+  HttpApi,
+  HttpApiEndpoint,
+  HttpApiGroup,
+  HttpApiMiddleware,
+  HttpApiSchema,
+  OpenApi,
+} from "effect/http-api"
+import { CreateNote, CurrentUserView, Note, NoteId, UpdateNote } from "./Domain.ts"
+import { NoteNotFound, Unauthenticated } from "./Errors.ts"
+
+export class CurrentUser extends Context.Service<CurrentUser, CurrentUserView>()(
+  "app/CurrentUser",
+) {}
+
+export class Authenticated extends HttpApiMiddleware.Service<
+  Authenticated,
+  { provides: CurrentUser }
+>()("app/Authenticated", { error: Unauthenticated }) {}
+
+export class SystemApi extends HttpApiGroup.make("system", { topLevel: true }).add(
+  HttpApiEndpoint.get("health", "/health", {
+    success: Schema.Struct({ status: Schema.Literal("ok"), version: Schema.String }),
+  }),
+) {}
+
+export class MeApi extends HttpApiGroup.make("me")
+  .add(HttpApiEndpoint.get("get", "/me", { success: CurrentUserView }))
+  .middleware(Authenticated) {}
+
+export class NotesApi extends HttpApiGroup.make("notes")
+  .add(
+    HttpApiEndpoint.get("list", "/", { success: Schema.Array(Note) }),
+    HttpApiEndpoint.post("create", "/", {
+      payload: CreateNote,
+      success: Note.pipe(HttpApiSchema.status(201)),
+    }),
+    HttpApiEndpoint.patch("update", "/:id", {
+      params: { id: NoteId },
+      payload: UpdateNote,
+      success: Note,
+      error: NoteNotFound,
+    }),
+    HttpApiEndpoint.delete("remove", "/:id", {
+      params: { id: NoteId },
+      success: HttpApiSchema.NoContent,
+      error: NoteNotFound,
+    }),
+  )
+  .middleware(Authenticated)
+  .prefix("/notes")
+  .annotateMerge(OpenApi.annotations({ title: "Notes", description: "Example CRUD resource" })) {}
+
+export class Api extends HttpApi.make("app")
+  .add(SystemApi)
+  .add(MeApi)
+  .add(NotesApi)
+  .prefix("/api")
+  .annotateMerge(OpenApi.annotations({ title: "App API" })) {}

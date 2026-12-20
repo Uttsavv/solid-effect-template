@@ -1,0 +1,49 @@
+packages:
+  - apps/*
+  - packages/*
+  - bench
+
+# Pin every shared dependency once. Packages reference these with "catalog:".
+catalog:
+  # Frontend
+  solid-js: 2.0.5
+  "@solidjs/web": 2.0.5
+  "@solidjs/router": 2.0.1
+  "@solidjs/meta": 2.0.0
+  "@solidjs/vite-plugin": 3.0.1
+  "@ui-sdk/solid": 0.1.0-beta.26
+  "@ui-sdk/core": 0.1.0-beta.26
+  vite: 8.4.4
+  tailwindcss: 4.3.5
+  "@tailwindcss/vite": 4.3.5
+  zod: 4.6.7
+  # Backend
+  effect: 4.2.1
+  "@effect/platform-node": 4.2.1
+  "@effect/vitest": 4.2.1
+  better-auth: 1.7.31
+  drizzle-orm: 0.45.4
+  drizzle-kit: 0.31.11
+  pg: ^8.23.0
+  "@types/pg": ^8.23.0
+  # Tooling
+  typescript: 7.1.2
+  "@types/node": ^22.15.0
+  vitest: ^5.1.0
+  "@playwright/test": ^1.66.0
+  "@axe-core/playwright": 4.14.1
+  "@biomejs/biome": 2.6.11
+  "@changesets/cli": 3.2.0
+  lefthook: ^2.3.0
+  tinybench: 6.2.5
+  oxc-parser: 0.163.0
+  autocannon: ^9.0.0
+  esbuild: ^0.25.0
+
+# Supply-chain hardening: refuse packages published less than a day ago and
+# only run install scripts for packages we have explicitly allowed.
+minimumReleaseAge: 1440
+onlyBuiltDependencies:
+  - esbuild
+  - lefthook
+  - "@biomejs/biome"

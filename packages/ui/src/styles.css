@@ -1,0 +1,52 @@
+@import "@ui-sdk/core/layer.css";
+@layer tokens, base, components, utilities;
+@import "./tokens.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+@source "./";
+
+@theme inline {
+  --color-bg: var(--ds-bg);
+  --color-fg: var(--ds-fg);
+  --color-surface: var(--ds-surface);
+  --color-muted: var(--ds-muted);
+  --color-muted-fg: var(--ds-muted-fg);
+  --color-border: var(--ds-border);
+  --color-input: var(--ds-input);
+  --color-primary: var(--ds-primary);
+  --color-primary-fg: var(--ds-primary-fg);
+  --color-destructive: var(--ds-destructive);
+  --color-success: var(--ds-success);
+  --color-ring: var(--ds-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+}
+
+@layer base {
+  html {
+    background: var(--ds-bg);
+    color: var(--ds-fg);
+    font-family: var(--ds-font-sans);
+    font-size: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ds-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

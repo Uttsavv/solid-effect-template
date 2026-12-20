@@ -1,0 +1,32 @@
+# AGENTS.md
+
+pnpm monorepo: Solid 2 SSR web app, Effect 4 API, shared HTTP contract.
+
+## Map
+
+- `packages/contract` HTTP API, schemas, errors. Change it first.
+- `apps/api` Effect `HttpApi` on Node, Better Auth, Drizzle/Postgres.
+- `apps/web` Solid 2 start mode (SSR), `@solidjs/router`, ui-sdk.
+- `packages/ui` design tokens and the few compositions worth having.
+- `docs/adr` every non-obvious decision. Read the index before changing architecture.
+
+## Commands
+
+`pnpm dev` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` · `pnpm lint` ·
+`pnpm check:comments` · `pnpm db:generate` · `pnpm db:migrate` · `pnpm changeset`
+
+## Rules
+
+- No code comments. Put decisions in `docs/adr` (ADR 0002). `pnpm check:comments` must pass.
+- Deep modules: small interface, real work behind it. Delete pass-throughs (ADR 0009).
+- Build features as tracer bullets: contract, repository, handler, page, e2e, in that order (Notes is the reference).
+- Tests cross the same interface callers use (`HttpApiTest` for handlers, Playwright for pages).
+- Every page passes axe in light and dark, and no CSP violations (ADR 0010, 0004).
+- Add a changeset for user-visible changes.
+
+## Read before writing code
+
+- Effect: `node_modules/effect/AGENTS.md` and `node_modules/effect/ai-docs/` (matches the installed version). Optional skills: `npx skills add Effect-TS/skills`.
+- Solid 2 is not Solid 1 or React: `node_modules/solid-js/CHEATSHEET.md`.
+- ui-sdk: `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`, then `node_modules/@ui-sdk/solid/docs/llms.txt`.
+- Router: `node_modules/@solidjs/router/README.md`. Vite plugin: `node_modules/@solidjs/vite-plugin/README.md`.
