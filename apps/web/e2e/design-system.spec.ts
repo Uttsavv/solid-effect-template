@@ -45,3 +45,26 @@ test("the Darker theme turns the page near black and survives a reload", async (
   await page.reload()
   await expect(html).toHaveAttribute("data-theme", "darker")
 })
+
+test("ghost note actions stay unfilled in every theme", async ({ page }) => {
+  await page.goto("/signup")
+  await page.getByLabel("Name").fill("Theme User")
+  await page.getByLabel("Email").fill(`theme-${Date.now()}@example.com`)
+  await page.getByLabel("Password").fill("a-very-long-password")
+  await page.getByRole("button", { name: "Create account" }).click()
+  await expect(page).toHaveURL(/\/notes$/)
+  await page.getByLabel("Title").fill("Ghost check")
+  await page.getByRole("button", { name: "Add note" }).click()
+
+  const edit = page.getByRole("button", { name: "Edit Ghost check" })
+  const actions = [edit, page.getByRole("button", { name: "Delete Ghost check" })]
+  await expect(edit).toBeVisible()
+  await page.mouse.move(0, 0)
+  for (const theme of ["Light", "Dark", "Darker"]) {
+    await page.getByRole("radio", { name: theme, exact: true }).click()
+    await page.mouse.move(0, 0)
+    for (const action of actions) {
+      await expect(action).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    }
+  }
+})
