@@ -20,6 +20,19 @@ lines of Solid instead.
 
 ## Decision
 
+- The lab is organised like design-system documentation. The folder a page
+  lives in is its section: `src/foundations` (colour, typography, spacing,
+  radius, elevation, motion, themes), `src/components` (grouped as Inputs,
+  Actions, Navigation, Overlays, Feedback and Data display), `src/patterns`
+  (forms, empty states, loading states) and `src/tools` (Rebrand). A page is
+  `{ title, view, group?, order?, summary? }`; there is no registry.
+- Foundation and pattern pages lead with a one-line summary, show the tokens
+  in use and end with Do and Don't guidance, using the helpers in
+  `src/Doc.tsx`.
+- The lab body carries `style-nova`, like the web app, so solid-ui
+  components render exactly as they do in the product.
+- `data-theme` selectors in `tokens.css` are not tied to `:root`, so any
+  element can preview a theme. The Themes page uses this.
 - The shell is a sidebar (filter with a `/` shortcut, groups in sentence
   case, a dot on stories that have notes), a sticky toolbar, and a canvas.
 - The toolbar holds the canvas width (Fill, Tablet 768, Phone 390), the canvas

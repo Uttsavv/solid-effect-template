@@ -68,16 +68,16 @@
   --ui-font-mono: var(--font-mono-stack);
 }
 
-:root[data-theme="light"] {
+[data-theme="light"] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"],
-:root[data-theme="darker"] {
+[data-theme="dark"],
+[data-theme="darker"] {
   color-scheme: dark;
 }
 
-:root[data-theme="darker"] {
+[data-theme="darker"] {
   --background: oklch(0 0 0);
   --card: oklch(0.15 var(--neutral-chroma) var(--neutral-hue));
   --secondary: oklch(0.2 var(--neutral-chroma) var(--neutral-hue));

@@ -1,4 +1,4 @@
-import { Button } from "@ui-sdk/solid/button"
+import { Button } from "@app/ui"
 import { Textarea } from "@ui-sdk/solid/textarea"
 import { createEffect, createMemo, createSignal, For, onSettled, Show } from "solid-js"
 import type { Entry } from "../catalog.ts"
@@ -92,10 +92,10 @@ function Composer(props: { draft: Draft; onDone: () => void; entry: Entry }) {
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs text-muted-foreground">⌘ Enter to add</span>
         <div class="flex gap-2">
-          <Button type="button" onClick={() => props.onDone()}>
+          <Button type="button" variant="outline" size="sm" onClick={() => props.onDone()}>
             Cancel
           </Button>
-          <Button type="submit" data-variant="solid" disabled={!text().trim()}>
+          <Button type="submit" size="sm" disabled={!text().trim()}>
             Add note
           </Button>
         </div>
@@ -317,12 +317,7 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
           </p>
         </Show>
         <div class="flex gap-2">
-          <Button
-            data-variant="solid"
-            class="flex-1"
-            disabled={notes().length === 0}
-            onClick={() => void copy()}
-          >
+          <Button class="flex-1" disabled={notes().length === 0} onClick={() => void copy()}>
             {copied() === "copied"
               ? "Copied as Markdown"
               : copied() === "failed"
@@ -330,6 +325,7 @@ export function NotesPanel(props: { entry: Entry | undefined }) {
                 : "Copy for agent"}
           </Button>
           <Button
+            variant="outline"
             disabled={here().length === 0}
             onClick={() => props.entry && clearNotes(props.entry.id)}
           >

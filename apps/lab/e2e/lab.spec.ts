@@ -90,8 +90,8 @@ for (const scheme of ["light", "dark"] as const) {
     await page.goto("/#/button")
     await page.getByRole("button", { name: "Annotate" }).click()
 
-    await page.getByRole("main").getByRole("button", { name: "Solid", exact: true }).click()
-    await expect(page.getByRole("button", { name: "Solid", exact: true })).toBeVisible()
+    await page.getByRole("main").getByRole("button", { name: "Secondary", exact: true }).click()
+    await expect(page.getByRole("button", { name: "Secondary", exact: true })).toBeVisible()
     await page.getByRole("textbox", { name: "Note" }).fill("Make this the first button")
     await expect(page.getByRole("dialog", { name: "Add a note" })).toBeVisible()
     await expectAccessible(page)
@@ -107,7 +107,7 @@ for (const scheme of ["light", "dark"] as const) {
     await notes.getByRole("button", { name: "Copy for agent" }).click()
     const copied = await page.evaluate(() => navigator.clipboard.readText())
     expect(copied).toContain("apps/lab/src/components/button.tsx")
-    expect(copied).toContain('button "Solid"')
+    expect(copied).toContain('button "Secondary"')
     expect(copied).toContain("Make this the first button")
 
     await page.reload()

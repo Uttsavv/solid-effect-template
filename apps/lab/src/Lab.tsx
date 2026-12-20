@@ -1,7 +1,5 @@
-import { ThemeToggle } from "@app/ui"
+import { Button, Input, ThemeToggle } from "@app/ui"
 import { Dynamic } from "@solidjs/web"
-import { Button } from "@ui-sdk/solid/button"
-import { Input } from "@ui-sdk/solid/input"
 import { SegmentedControl, SegmentedControlItem } from "@ui-sdk/solid/segmented-control"
 import { Toggle } from "@ui-sdk/solid/toggle"
 import { createMemo, createSignal, Errored, For, onSettled, Show } from "solid-js"
@@ -107,7 +105,9 @@ export function Lab() {
             {entries.length} pages
           </span>
           <Button
-            class="min-h-8 md:hidden"
+            variant="outline"
+            size="sm"
+            class="md:hidden"
             aria-expanded={menuOpen() ? "true" : "false"}
             aria-controls="lab-pages"
             onClick={() => setMenuOpen((open) => !open)}
@@ -148,7 +148,8 @@ export function Lab() {
               <div class="grid justify-items-start gap-2 px-2 py-4 text-sm text-muted-foreground">
                 <p>No pages match “{filter().trim()}”.</p>
                 <Button
-                  class="min-h-8"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setFilter("")
                     search?.focus()
