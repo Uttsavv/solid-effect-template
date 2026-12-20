@@ -18,6 +18,7 @@ const config = Layer.succeed(
     rateLimit: { limit: 100, windowSeconds: 60 },
     otlpEndpoint: undefined,
     apiDocs: false,
+    flagOverrides: {},
   }),
 )
 

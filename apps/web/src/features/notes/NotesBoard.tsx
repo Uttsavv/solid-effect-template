@@ -5,8 +5,10 @@ import { Button } from "@ui-sdk/solid/button"
 import { action, createMemo, createOptimisticStore, createSignal, For, Show } from "solid-js"
 import { useI18n } from "../../i18n/index.tsx"
 import { api } from "../../lib/api.ts"
+import { Feature, useFlag } from "../../lib/flags.tsx"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
 import { getCurrentUser, signOutAndLeave } from "../auth/index.ts"
+import { NoteSearch } from "./NoteSearch.tsx"
 import { getNotes, type NoteView } from "./queries.ts"
 import { NoteFields } from "./schemas.ts"
 
@@ -16,6 +18,13 @@ export function NotesBoard() {
   const [notes, setNotes] = createOptimisticStore<NoteView[]>(() => getNotes(), [])
   const [errors, setErrors] = createSignal<FieldErrors>({})
   const [failure, setFailure] = createSignal<string>()
+  const [search, setSearch] = createSignal("")
+  const layout = useFlag("notesLayout")
+  const visible = createMemo(() => {
+    const needle = search().trim().toLowerCase()
+    if (!needle) return notes
+    return notes.filter((note) => `${note.title} ${note.body}`.toLowerCase().includes(needle))
+  })
 
   const addNote = action(function* (input: { title: string; body: string }) {
     setNotes((draft) => {
@@ -100,8 +109,16 @@ export function NotesBoard() {
         )}
       </Show>
 
-      <ul class="flex flex-col gap-2">
-        <For each={notes} fallback={<li class="text-muted-fg">{t("notes.empty")}</li>}>
+      <Feature flag="notesSearch">
+        <NoteSearch onSearch={setSearch} />
+      </Feature>
+
+      <ul
+        class={
+          layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
+        }
+      >
+        <For each={visible()} fallback={<li class="text-muted-fg">{t("notes.empty")}</li>}>
           {(note) => (
             <li
               class={`flex items-start justify-between gap-4 rounded-md border border-border p-3 ${note.pending ? "opacity-60" : ""}`}

@@ -20,3 +20,4 @@ Template: copy `0000-template.md`.
 | 0010 | [Accessibility](0010-accessibility.md)                       | Accepted |
 | 0011 | [Internationalisation](0011-i18n.md)                         | Accepted |
 | 0012 | [Feature folders](0012-feature-folders.md)                   | Accepted |
+| 0013 | [Feature flags and usage](0013-feature-flags.md)             | Accepted |

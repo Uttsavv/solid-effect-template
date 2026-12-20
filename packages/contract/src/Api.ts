@@ -9,6 +9,7 @@ import {
 } from "effect/http-api"
 import { CreateNote, CurrentUserView, Note, NoteId, UpdateNote } from "./Domain.ts"
 import { NoteNotFound, Unauthenticated } from "./Errors.ts"
+import { FeatureEvent, Flags } from "./Flags.ts"
 
 export class CurrentUser extends Context.Service<CurrentUser, CurrentUserView>()(
   "app/CurrentUser",
@@ -52,9 +53,26 @@ export class NotesApi extends HttpApiGroup.make("notes")
   .prefix("/notes")
   .annotateMerge(OpenApi.annotations({ title: "Notes", description: "Example CRUD resource" })) {}
 
+export class FeaturesApi extends HttpApiGroup.make("features")
+  .add(
+    HttpApiEndpoint.get("flags", "/flags", { success: Flags }),
+    HttpApiEndpoint.post("track", "/events", {
+      payload: FeatureEvent,
+      success: HttpApiSchema.NoContent,
+    }),
+  )
+  .prefix("/features")
+  .annotateMerge(
+    OpenApi.annotations({
+      title: "Features",
+      description: "Flag values for the current visitor, and feature usage events",
+    }),
+  ) {}
+
 export class Api extends HttpApi.make("app")
   .add(SystemApi)
   .add(MeApi)
   .add(NotesApi)
+  .add(FeaturesApi)
   .prefix("/api")
   .annotateMerge(OpenApi.annotations({ title: "App API" })) {}

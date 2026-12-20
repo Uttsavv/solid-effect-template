@@ -1,8 +1,11 @@
 import { Api, CurrentUser } from "@app/contract"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
+import { Viewer } from "../auth/Viewer.ts"
 import { AppConfig } from "../Config.ts"
+import { FeatureFlags } from "../flags/FeatureFlags.ts"
 import { Notes } from "../notes/Notes.ts"
+import { CanonicalLog } from "./CanonicalLog.ts"
 
 export const SystemLive = HttpApiBuilder.group(
   Api,
@@ -34,6 +37,32 @@ export const NotesLive = HttpApiBuilder.group(
         ),
       remove: ({ params }) =>
         Effect.flatMap(Effect.service(CurrentUser), (user) => notes.remove(user.id, params.id)),
+    })
+  }),
+)
+
+export const FeaturesLive = HttpApiBuilder.group(
+  Api,
+  "features",
+  Effect.fn(function* (handlers) {
+    const flags = yield* FeatureFlags
+    const viewer = yield* Viewer
+    return handlers.handleAll({
+      flags: () => Effect.flatMap(viewer.current, (user) => flags.evaluate({ userId: user?.id })),
+      track: ({ payload }) =>
+        Effect.gen(function* () {
+          const user = yield* viewer.current
+          yield* CanonicalLog.annotate({ feature: payload.feature, feature_action: payload.action })
+          yield* flags.track(payload, { userId: user?.id })
+          yield* Effect.logInfo("feature used").pipe(
+            Effect.annotateLogs({
+              event: "feature-usage",
+              feature: payload.feature,
+              action: payload.action,
+              user_id: user?.id,
+            }),
+          )
+        }),
     })
   }),
 )

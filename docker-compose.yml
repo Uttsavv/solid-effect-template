@@ -43,6 +43,7 @@ services:
       TRUST_PROXY: "true"
       APP_VERSION: ${APP_VERSION:-dev}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      FEATURE_FLAGS: ${FEATURE_FLAGS:-}
     depends_on:
       db: { condition: service_healthy }
       migrate: { condition: service_completed_successfully }

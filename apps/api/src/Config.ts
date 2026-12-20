@@ -14,6 +14,7 @@ export class AppConfig extends Context.Service<
     readonly rateLimit: { readonly limit: number; readonly windowSeconds: number }
     readonly otlpEndpoint: string | undefined
     readonly apiDocs: boolean
+    readonly flagOverrides: Readonly<Record<string, string>>
   }
 >()("app/AppConfig") {
   static readonly layer = Layer.effect(
@@ -37,6 +38,17 @@ export class AppConfig extends Context.Service<
       )
       const apiDocs = yield* Config.Boolean("API_DOCS").pipe(
         Config.withDefault(env !== "production"),
+      )
+      const flagOverrides = yield* Config.String("FEATURE_FLAGS").pipe(
+        Config.withDefault(""),
+        Config.map((raw) =>
+          Object.fromEntries(
+            raw
+              .split(",")
+              .map((pair) => pair.split("=").map((s) => s.trim()))
+              .filter((pair): pair is [string, string] => pair.length === 2 && pair[0] !== ""),
+          ),
+        ),
       )
       const otlpEndpoint = yield* Config.String("OTEL_EXPORTER_OTLP_ENDPOINT").pipe(Config.option)
 
@@ -63,6 +75,7 @@ export class AppConfig extends Context.Service<
         trustProxy,
         rateLimit: { limit, windowSeconds },
         apiDocs,
+        flagOverrides,
         otlpEndpoint: otlpEndpoint._tag === "Some" ? otlpEndpoint.value : undefined,
       })
     }),

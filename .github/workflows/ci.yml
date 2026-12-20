@@ -53,9 +53,10 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @app/api build && pnpm --filter @app/web build
+        env: { VITE_ANALYTICS: api }
       - run: node apps/api/dist/migrate.js
       - run: node apps/api/dist/main.js &
-        env: { NODE_ENV: test }
+        env: { NODE_ENV: test, FEATURE_FLAGS: notesSearch=on }
       - run: pnpm --filter @app/web exec vite preview &
       - name: Wait for servers
         run: |

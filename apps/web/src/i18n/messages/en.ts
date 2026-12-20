@@ -28,6 +28,7 @@ export const en = {
     title: "{name}'s notes",
     pageTitle: "Notes",
     empty: "No notes yet.",
+    search: "Search notes",
     count: { one: "{count} note", other: "{count} notes" },
     titleLabel: "Title",
     bodyLabel: "Body",
