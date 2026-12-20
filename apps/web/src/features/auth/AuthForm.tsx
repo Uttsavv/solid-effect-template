@@ -1,33 +1,39 @@
 import { TextField } from "@app/ui"
 import { useNavigate } from "@solidjs/router"
 import { Button } from "@ui-sdk/solid/button"
+import type { Schema } from "effect"
 import { createSignal, For, Show } from "solid-js"
-import type { z } from "zod"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
 
-type Field = {
-  name: string
+type Field<Name extends string> = {
+  name: Name
   label: string
   type?: "text" | "email" | "password"
   autocomplete: string
+  description?: string
 }
 
-export function AuthForm<S extends z.ZodType>(props: {
+type Fields = Record<string, Schema.Top & { readonly DecodingServices: never }>
+
+export function AuthForm<F extends Fields>(props: {
   title: string
   submitLabel: string
-  schema: S
-  fields: ReadonlyArray<Field>
-  submit: (data: z.output<S>) => Promise<{ ok: true } | { ok: false; message: string }>
+  schema: Schema.Struct<F>
+  messages: { readonly [K in keyof F]: string }
+  fields: ReadonlyArray<Field<keyof F & string>>
+  submit: (data: Schema.Struct<F>["Type"]) => Promise<{ ok: true } | { ok: false; message: string }>
   footer: { text: string; href: string; link: string }
 }) {
   const navigate = useNavigate()
   const [errors, setErrors] = createSignal<FieldErrors>({})
   const [busy, setBusy] = createSignal(false)
+  let alert: HTMLParagraphElement | undefined
 
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
+    if (busy()) return
     const form = event.currentTarget as HTMLFormElement
-    const parsed = parseForm(props.schema, form)
+    const parsed = parseForm(props.schema, form, props.messages)
     if (!parsed.ok) {
       setErrors(parsed.errors)
       return focusFirstError(form, parsed.errors)
@@ -35,7 +41,11 @@ export function AuthForm<S extends z.ZodType>(props: {
     setErrors({})
     setBusy(true)
     const result = await props.submit(parsed.data).finally(() => setBusy(false))
-    if (!result.ok) return setErrors({ form: result.message })
+    if (!result.ok) {
+      setErrors({ form: result.message })
+      requestAnimationFrame(() => alert?.focus())
+      return
+    }
     navigate("/notes")
   }
 
@@ -56,6 +66,7 @@ export function AuthForm<S extends z.ZodType>(props: {
               label={field.label}
               type={field.type ?? "text"}
               autocomplete={field.autocomplete}
+              description={field.description}
               error={errors()[field.name]}
               required
             />
@@ -63,12 +74,19 @@ export function AuthForm<S extends z.ZodType>(props: {
         </For>
         <Show when={errors().form}>
           {(message) => (
-            <p role="alert" class="text-sm text-destructive">
+            <p
+              ref={(el) => {
+                alert = el
+              }}
+              role="alert"
+              tabindex="-1"
+              class="text-sm text-destructive"
+            >
               {message()}
             </p>
           )}
         </Show>
-        <Button type="submit" data-variant="solid" disabled={busy()}>
+        <Button type="submit" data-variant="solid" disabled={busy()} focusableWhenDisabled>
           {props.submitLabel}
         </Button>
       </form>

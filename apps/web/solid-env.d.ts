@@ -9,6 +9,7 @@ declare module 'virtual:solid-env/client' {
     : string;
   const env: {
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
+    readonly "VITE_ANALYTICS": __Out<__Schema["client"]["VITE_ANALYTICS"]>;
   };
   export { env };
   export default env;
@@ -22,6 +23,7 @@ declare module 'virtual:solid-env/server' {
   const env: {
     readonly "API_INTERNAL_URL": __Out<__Schema["server"]["API_INTERNAL_URL"]>;
     readonly "VITE_APP_NAME": __Out<__Schema["client"]["VITE_APP_NAME"]>;
+    readonly "VITE_ANALYTICS": __Out<__Schema["client"]["VITE_ANALYTICS"]>;
   };
   export { env };
   export default env;

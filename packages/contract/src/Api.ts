@@ -8,7 +8,14 @@ import {
   OpenApi,
 } from "effect/http-api"
 import { CreateNote, CurrentUserView, Note, NoteId, UpdateNote } from "./Domain.ts"
-import { NoteNotFound, Unauthenticated } from "./Errors.ts"
+import {
+  Forbidden,
+  NoteNotFound,
+  ServiceUnavailable,
+  TooManyRequests,
+  Unauthenticated,
+} from "./Errors.ts"
+import { FeatureEvent, Flags } from "./Flags.ts"
 
 export class CurrentUser extends Context.Service<CurrentUser, CurrentUserView>()(
   "app/CurrentUser",
@@ -19,9 +26,17 @@ export class Authenticated extends HttpApiMiddleware.Service<
   { provides: CurrentUser }
 >()("app/Authenticated", { error: Unauthenticated }) {}
 
+export class EdgeGuard extends HttpApiMiddleware.Service<EdgeGuard>()("app/EdgeGuard", {
+  error: [Forbidden, TooManyRequests],
+}) {}
+
 export class SystemApi extends HttpApiGroup.make("system", { topLevel: true }).add(
   HttpApiEndpoint.get("health", "/health", {
     success: Schema.Struct({ status: Schema.Literal("ok"), version: Schema.String }),
+  }),
+  HttpApiEndpoint.get("ready", "/ready", {
+    success: Schema.Struct({ status: Schema.Literal("ready") }),
+    error: ServiceUnavailable,
   }),
 ) {}
 
@@ -52,9 +67,27 @@ export class NotesApi extends HttpApiGroup.make("notes")
   .prefix("/notes")
   .annotateMerge(OpenApi.annotations({ title: "Notes", description: "Example CRUD resource" })) {}
 
+export class FeaturesApi extends HttpApiGroup.make("features")
+  .add(
+    HttpApiEndpoint.get("flags", "/flags", { success: Flags }),
+    HttpApiEndpoint.post("track", "/events", {
+      payload: FeatureEvent,
+      success: HttpApiSchema.NoContent,
+    }),
+  )
+  .prefix("/features")
+  .annotateMerge(
+    OpenApi.annotations({
+      title: "Features",
+      description: "Flag values for the current visitor, and feature usage events",
+    }),
+  ) {}
+
 export class Api extends HttpApi.make("app")
   .add(SystemApi)
   .add(MeApi)
   .add(NotesApi)
+  .add(FeaturesApi)
+  .middleware(EdgeGuard)
   .prefix("/api")
   .annotateMerge(OpenApi.annotations({ title: "App API" })) {}

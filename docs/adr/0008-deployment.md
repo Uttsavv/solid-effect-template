@@ -1,6 +1,6 @@
 # 0008. Deployment topology
 
-Status: Accepted
+Status: Accepted, amended by [0014](0014-review-hardening.md)
 Date: 2026-12-20
 
 ## Decision

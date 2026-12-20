@@ -1,40 +1,68 @@
-import { NoteId, NoteLimits } from "@app/contract"
+import { CreateNote, type NoteId, NoteLimits } from "@app/contract"
 import { TextField } from "@app/ui"
 import { revalidate } from "@solidjs/router"
 import { Button } from "@ui-sdk/solid/button"
-import { action, createMemo, createOptimisticStore, createSignal, For, Show } from "solid-js"
+import {
+  action,
+  createMemo,
+  createOptimistic,
+  createOptimisticStore,
+  createSignal,
+  For,
+  Loading,
+  Show,
+} from "solid-js"
 import { useI18n } from "../../i18n/index.tsx"
 import { api } from "../../lib/api.ts"
+import { Feature, useFlag } from "../../lib/flags.tsx"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
 import { getCurrentUser, signOutAndLeave } from "../auth/index.ts"
+import { NoteSearch } from "./NoteSearch.tsx"
 import { getNotes, type NoteView } from "./queries.ts"
-import { NoteFields } from "./schemas.ts"
+
+const isSaved = (id: NoteView["id"]): id is NoteId => !id.startsWith("pending-")
 
 export function NotesBoard() {
   const { t } = useI18n()
   const me = createMemo(() => getCurrentUser())
   const [notes, setNotes] = createOptimisticStore<NoteView[]>(() => getNotes(), [])
+  const [saving, setSaving] = createOptimistic(false)
   const [errors, setErrors] = createSignal<FieldErrors>({})
   const [failure, setFailure] = createSignal<string>()
+  const [status, setStatus] = createSignal("")
+  let listHeading: HTMLHeadingElement | undefined
+  let list: HTMLUListElement | undefined
+  const [search, setSearch] = createSignal("")
+  const layout = useFlag("notesLayout")
+  const visible = createMemo(() => {
+    const needle = search().trim().toLowerCase()
+    if (!needle) return notes
+    return notes.filter((note) => `${note.title} ${note.body}`.toLowerCase().includes(needle))
+  })
 
-  const addNote = action(function* (input: { title: string; body: string }) {
+  const addNote = action(function* (input: CreateNote) {
+    setSaving(true)
     setNotes((draft) => {
-      draft.unshift({ id: `pending-${Date.now()}`, ...input, updatedAt: "", pending: true })
+      draft.unshift({ id: `pending-${Date.now()}`, ...input, pending: true })
     })
     yield api((client) => client.notes.create({ payload: input }))
     yield revalidate(getNotes.key)
   })
 
-  const removeNote = action(function* (id: string) {
+  const removeNote = action(function* (id: NoteId) {
     setNotes((draft) => draft.filter((note) => note.id !== id))
-    yield api((client) => client.notes.remove({ params: { id: NoteId.make(id) } }))
+    yield api((client) => client.notes.remove({ params: { id } }))
     yield revalidate(getNotes.key)
   })
 
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
+    if (saving()) return
     const form = event.currentTarget as HTMLFormElement
-    const parsed = parseForm(NoteFields, form)
+    const parsed = parseForm(CreateNote, form, {
+      title: t("validation.noteTitle", { max: NoteLimits.titleMax }),
+      body: t("validation.noteBody", { max: NoteLimits.bodyMax }),
+    })
     if (!parsed.ok) {
       setErrors(parsed.errors)
       return focusFirstError(form, parsed.errors)
@@ -44,15 +72,27 @@ export function NotesBoard() {
     try {
       await addNote(parsed.data)
       form.reset()
+      setStatus(t("notes.added", { title: parsed.data.title }))
     } catch {
       setFailure(t("notes.saveFailed"))
     }
   }
 
-  const onDelete = async (id: string) => {
+  const focusAfterRemoval = (index: number) => {
+    requestAnimationFrame(() => {
+      const buttons = list?.querySelectorAll<HTMLElement>("[data-delete]") ?? []
+      const next = buttons[Math.min(index, buttons.length - 1)]
+      ;(next ?? listHeading)?.focus()
+    })
+  }
+
+  const onDelete = async (note: NoteView, index: number) => {
+    if (!isSaved(note.id)) return
     setFailure(undefined)
     try {
-      await removeNote(id)
+      await removeNote(note.id)
+      setStatus(t("notes.deleted", { title: note.title }))
+      focusAfterRemoval(index)
     } catch {
       setFailure(t("notes.deleteFailed"))
     }
@@ -71,6 +111,7 @@ export function NotesBoard() {
         method="post"
         class="flex flex-col gap-3 rounded-lg border border-border p-4"
         onSubmit={onSubmit}
+        aria-busy={saving() ? "true" : "false"}
         novalidate
       >
         <TextField
@@ -87,7 +128,7 @@ export function NotesBoard() {
           maxLength={NoteLimits.bodyMax}
           multiline
         />
-        <Button type="submit" data-variant="solid">
+        <Button type="submit" data-variant="solid" disabled={saving()} focusableWhenDisabled>
           {t("notes.add")}
         </Button>
       </form>
@@ -99,31 +140,77 @@ export function NotesBoard() {
           </p>
         )}
       </Show>
+      <p role="status" aria-live="polite" class="sr-only">
+        {status()}
+      </p>
 
-      <ul class="flex flex-col gap-2">
-        <For each={notes} fallback={<li class="text-muted-fg">{t("notes.empty")}</li>}>
-          {(note) => (
-            <li
-              class={`flex items-start justify-between gap-4 rounded-md border border-border p-3 ${note.pending ? "opacity-60" : ""}`}
+      <Feature flag="notesSearch">
+        <NoteSearch onSearch={setSearch} />
+      </Feature>
+
+      <section aria-labelledby="notes-heading" class="flex flex-col gap-3">
+        <h2
+          id="notes-heading"
+          ref={(el) => {
+            listHeading = el
+          }}
+          tabindex="-1"
+          class="text-lg font-semibold"
+        >
+          {t("notes.listLabel")}
+        </h2>
+        <Loading fallback={<p role="status">{t("app.loading")}</p>}>
+          <ul
+            ref={(el) => {
+              list = el
+            }}
+            class={
+              layout() === "grid" ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "flex flex-col gap-2"
+            }
+          >
+            <For
+              each={visible()}
+              fallback={
+                <li class="text-muted-fg">
+                  {t(notes.length > 0 ? "notes.noMatches" : "notes.empty")}
+                </li>
+              }
             >
-              <div class="min-w-0">
-                <p class="font-medium">{note.title}</p>
-                <Show when={note.body}>
-                  <p class="text-sm whitespace-pre-wrap text-muted-fg">{note.body}</p>
-                </Show>
-              </div>
-              <Show when={!note.pending}>
-                <Button
-                  aria-label={t("notes.delete", { title: note.title })}
-                  onClick={() => onDelete(note.id)}
+              {(note, index) => (
+                <li
+                  class={[
+                    "flex items-start justify-between gap-4 rounded-md border p-3",
+                    {
+                      "border-dashed border-input": !!note.pending,
+                      "border-border": !note.pending,
+                    },
+                  ]}
+                  aria-busy={note.pending ? "true" : undefined}
                 >
-                  {t("app.delete")}
-                </Button>
-              </Show>
-            </li>
-          )}
-        </For>
-      </ul>
+                  <div class="min-w-0">
+                    <h3 class="font-medium">{note.title}</h3>
+                    <Show when={note.body}>
+                      <p class="text-sm whitespace-pre-wrap text-muted-fg">{note.body}</p>
+                    </Show>
+                  </div>
+                  <Show
+                    when={!note.pending}
+                    fallback={<span class="text-sm text-muted-fg italic">{t("notes.saving")}</span>}
+                  >
+                    <Button
+                      data-delete
+                      aria-label={t("notes.delete", { title: note.title })}
+                      onClick={() => onDelete(note, index())}
+                    >
+                      {t("app.delete")}
+                    </Button>
+                  </Show>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Loading>
+      </section>
     </section>
   )
 }
