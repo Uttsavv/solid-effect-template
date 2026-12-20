@@ -44,6 +44,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 | Security | Nonce CSP, headers, CSRF origin check, rate limits        | ADR 0004            |
 | a11y     | ui-sdk primitives, axe in every e2e page test             | ADR 0010            |
 | i18n     | Typed messages, locale negotiation, `Intl`                | ADR 0011            |
+| Flags    | OpenFeature, SSR-delivered flags, usage tracking          | ADR 0013            |
 | Tests    | Vitest + `@effect/vitest`, Playwright + axe               |                     |
 | Bench    | tinybench micro, autocannon load, bundle budget           | `bench`             |
 | Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets, Renovate |                     |
@@ -54,6 +55,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 - **Brand:** edit the first block of `packages/ui/src/tokens.css`.
 - **SPA instead of SSR:** set `ssr: false` in `apps/web/vite.config.ts`.
 - **New feature:** follow the Notes slice end to end (ADR 0009).
+- **Feature flag:** add it to `packages/contract/src/Flags.ts`, gate with `<Feature>` (ADR 0013).
 - **Design system:** `docs/design-system.md` (rebrand in five variables).
 - **Decisions:** `docs/adr`. Code has no comments by design (ADR 0002).
 

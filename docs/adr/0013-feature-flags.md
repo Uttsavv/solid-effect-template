@@ -3,6 +3,14 @@
 Status: Accepted
 Date: 2026-12-20
 
+## Context
+
+We want to ship work dark, roll it out to a share of users, and know whether
+a feature is used, without tying the template to one vendor. Flags that
+resolve in the browser after load make gated UI pop in, so values must be
+known when the server renders. Feature usage must cost nothing until a team
+picks a destination.
+
 ## Decision
 
 **API: OpenFeature.** The API evaluates flags through the vendor-neutral
@@ -49,7 +57,15 @@ which goes to OTel when OTLP is configured. It also calls OpenFeature's
 `client.track()`, so a vendor provider receives usage alongside exposure.
 
 For a client-side analytics tool, call `setAnalyticsAdapter({ track })` once
-at startup. For PostHog that is `posthog.capture(\`${feature}.${action}\`)`.
+at startup. For PostHog, call `posthog.capture` with `<feature>.<action>` as the event name.
+A browser SDK that talks to its own host also needs that host in
+`connect-src` in `apps/web/src/middleware.ts` (ADR 0004). The `api` adapter
+avoids that: events stay same-origin, and the API forwards them through
+OTel logs or the OpenFeature provider's `track`.
+
+The primitives live in `lib/`, not `features/flags/`, because every layer
+needs them, including the shell in `ui/`, which may not import features
+(ADR 0012).
 
 ## Consequences
 
