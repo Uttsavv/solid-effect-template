@@ -1,5 +1,5 @@
+import { Input } from "@app/ui"
 import { Field, FieldLabel } from "@ui-sdk/solid/field"
-import { Input } from "@ui-sdk/solid/input"
 import { useI18n } from "../../i18n/index.tsx"
 import { TrackFeature, track } from "../../lib/analytics.tsx"
 
@@ -14,9 +14,9 @@ export function NoteSearch(props: { readonly onSearch: (query: string) => void }
   return (
     <TrackFeature name="notes.search">
       <search>
-        <Field name="q">
-          <FieldLabel>{t("notes.search")}</FieldLabel>
-          <Input type="search" autocomplete="off" onInput={onInput} />
+        <Field name="q" class="cn-field flex flex-col">
+          <FieldLabel class="cn-label cn-field-label">{t("notes.search")}</FieldLabel>
+          <Input type="search" autocomplete="off" class="h-9" onInput={onInput} />
         </Field>
       </search>
     </TrackFeature>

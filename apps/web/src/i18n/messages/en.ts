@@ -9,7 +9,7 @@ export const en = {
     delete: "Delete",
   },
   nav: { label: "Main", home: "Home", notes: "Notes" },
-  theme: { label: "Theme", system: "Auto", light: "Light", dark: "Dark" },
+  theme: { label: "Theme", system: "Auto", light: "Light", dark: "Dark", darker: "Darker" },
   home: {
     title: "Solid 2 + Effect",
     intro:
@@ -22,6 +22,8 @@ export const en = {
   auth: {
     signInTitle: "Sign in",
     signUpTitle: "Create an account",
+    signInDescription: "Welcome back. Enter your email and password.",
+    signUpDescription: "Start keeping notes in under a minute.",
     signIn: "Sign in",
     signUp: "Create account",
     name: "Name",

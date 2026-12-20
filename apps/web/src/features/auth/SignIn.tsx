@@ -8,6 +8,7 @@ export function SignIn() {
   return (
     <AuthForm
       title={t("auth.signInTitle")}
+      description={t("auth.signInDescription")}
       submitLabel={t("auth.signIn")}
       schema={SignInInput}
       messages={{ email: t("validation.email"), password: t("validation.password") }}

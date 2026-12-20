@@ -1,72 +1,85 @@
 :root {
-  --brand-hue: 262;
-  --brand-chroma: 0.17;
-  --neutral-hue: 262;
-  --neutral-chroma: 0.008;
-  --radius: 0.5rem;
+  --brand-hue: 264;
+  --brand-chroma: 0;
+  --neutral-hue: 264;
+  --neutral-chroma: 0;
+  --radius: 0.625rem;
   --density: 1;
-  --ds-font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --ds-font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans-stack:
+    "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono-stack: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --text-base-size: 0.875rem;
 
   color-scheme: light dark;
 
-  --ds-bg: light-dark(
-    oklch(0.995 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.16 var(--neutral-chroma) var(--neutral-hue))
+  --background: light-dark(oklch(1 0 0), oklch(0.145 var(--neutral-chroma) var(--neutral-hue)));
+  --foreground: light-dark(
+    oklch(0.145 var(--neutral-chroma) var(--neutral-hue)),
+    oklch(0.985 var(--neutral-chroma) var(--neutral-hue))
   );
-  --ds-fg: light-dark(
-    oklch(0.18 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.97 var(--neutral-chroma) var(--neutral-hue))
+  --card: light-dark(oklch(1 0 0), oklch(0.205 var(--neutral-chroma) var(--neutral-hue)));
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(
+    oklch(0.205 var(--brand-chroma) var(--brand-hue)),
+    oklch(0.922 var(--brand-chroma) var(--brand-hue))
   );
-  --ds-surface: light-dark(oklch(1 0 0), oklch(0.2 var(--neutral-chroma) var(--neutral-hue)));
-  --ds-muted: light-dark(
-    oklch(0.965 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.24 var(--neutral-chroma) var(--neutral-hue))
+  --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+  --secondary: light-dark(
+    oklch(0.97 var(--neutral-chroma) var(--neutral-hue)),
+    oklch(0.269 var(--neutral-chroma) var(--neutral-hue))
   );
-  --ds-muted-fg: light-dark(
-    oklch(0.5 var(--neutral-chroma) var(--neutral-hue)),
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: light-dark(
+    oklch(0.52 var(--neutral-chroma) var(--neutral-hue)),
     oklch(0.72 var(--neutral-chroma) var(--neutral-hue))
   );
-  --ds-border: light-dark(
-    oklch(0.91 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.3 var(--neutral-chroma) var(--neutral-hue))
-  );
-  --ds-input: light-dark(
-    oklch(0.6 var(--neutral-chroma) var(--neutral-hue)),
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: light-dark(oklch(0.54 0.22 27), oklch(0.7 0.19 22));
+  --success: light-dark(oklch(0.56 0.15 150), oklch(0.75 0.15 150));
+  --border: light-dark(oklch(0.922 var(--neutral-chroma) var(--neutral-hue)), oklch(1 0 0 / 10%));
+  --input: light-dark(
+    oklch(0.62 var(--neutral-chroma) var(--neutral-hue)),
     oklch(0.55 var(--neutral-chroma) var(--neutral-hue))
   );
-  --ds-primary: light-dark(
-    oklch(0.48 var(--brand-chroma) var(--brand-hue)),
-    oklch(0.7 var(--brand-chroma) var(--brand-hue))
+  --ring: light-dark(
+    oklch(0.45 var(--neutral-chroma) var(--neutral-hue)),
+    oklch(0.708 var(--neutral-chroma) var(--neutral-hue))
   );
-  --ds-primary-fg: light-dark(oklch(0.99 0 0), oklch(0.15 0 0));
-  --ds-destructive: light-dark(oklch(0.54 0.22 27), oklch(0.7 0.19 22));
-  --ds-success: light-dark(oklch(0.6 0.15 150), oklch(0.75 0.15 150));
-  --ds-ring: var(--ds-primary);
 
-  --ui-background: var(--ds-bg);
-  --ui-foreground: var(--ds-fg);
-  --ui-muted: var(--ds-muted);
-  --ui-muted-foreground: var(--ds-muted-fg);
-  --ui-border: var(--ds-border);
-  --ui-input: var(--ds-input);
-  --ui-primary: var(--ds-primary);
-  --ui-primary-foreground: var(--ds-primary-fg);
-  --ui-destructive: var(--ds-destructive);
-  --ui-ring: var(--ds-ring);
-  --ui-ring-border: var(--ds-primary);
+  --ui-background: var(--background);
+  --ui-foreground: var(--foreground);
+  --ui-muted: var(--muted);
+  --ui-muted-foreground: var(--muted-foreground);
+  --ui-border: var(--border);
+  --ui-input: var(--input);
+  --ui-primary: var(--primary);
+  --ui-primary-foreground: var(--primary-foreground);
+  --ui-destructive: var(--destructive);
+  --ui-ring: var(--ring);
+  --ui-ring-border: var(--ring);
   --ui-radius: var(--radius);
   --ui-spacing: calc(0.25rem * var(--density));
   --ui-font-size: var(--text-base-size);
-  --ui-font-sans: var(--ds-font-sans);
-  --ui-font-mono: var(--ds-font-mono);
+  --ui-font-sans: var(--font-sans-stack);
+  --ui-font-mono: var(--font-mono-stack);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-theme="darker"] {
   color-scheme: dark;
+}
+
+:root[data-theme="darker"] {
+  --background: oklch(0 0 0);
+  --card: oklch(0.15 var(--neutral-chroma) var(--neutral-hue));
+  --secondary: oklch(0.2 var(--neutral-chroma) var(--neutral-hue));
+  --border: oklch(1 0 0 / 12%);
 }

@@ -13,7 +13,7 @@ function Shape() {
           {(radius) => (
             <figure class="grid justify-items-center gap-2">
               <div class={`size-20 border border-border bg-primary ${radius}`} />
-              <figcaption class="font-mono text-xs text-muted-fg">{radius}</figcaption>
+              <figcaption class="font-mono text-xs text-muted-foreground">{radius}</figcaption>
             </figure>
           )}
         </For>
@@ -22,7 +22,7 @@ function Shape() {
         <For each={STEPS}>
           {(step) => (
             <div class="flex items-center gap-3">
-              <code class="w-10 font-mono text-xs text-muted-fg">{step}</code>
+              <code class="w-10 font-mono text-xs text-muted-foreground">{step}</code>
               <div
                 class="h-3 rounded-sm bg-primary"
                 style={{ width: `calc(var(--ui-spacing) * ${step})` }}
@@ -32,7 +32,7 @@ function Shape() {
         </For>
       </Specimen>
       <Specimen label="Surfaces">
-        <For each={["bg-bg", "bg-surface", "bg-muted"]}>
+        <For each={["bg-background", "bg-card", "bg-muted"]}>
           {(surface) => (
             <div
               class={`grid size-28 place-items-center rounded-md border border-border ${surface}`}

@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, type Page } from "@playwright/test"
 
+const settle = (page: Page) =>
+  page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== "running"),
+  )
+
 const scan = async (page: Page) => {
+  await settle(page)
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()
@@ -16,7 +22,7 @@ export const expectAccessible = async (page: Page) => {
     await page.emulateMedia({ colorScheme })
     found[colorScheme] = await scan(page)
   }
-  for (const theme of ["light", "dark"] as const) {
+  for (const theme of ["light", "dark", "darker"] as const) {
     await page.evaluate((value) => {
       document.documentElement.dataset.theme = value
     }, theme)
@@ -29,5 +35,6 @@ export const expectAccessible = async (page: Page) => {
     dark: [],
     "data-theme=light": [],
     "data-theme=dark": [],
+    "data-theme=darker": [],
   })
 }
