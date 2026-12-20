@@ -27,3 +27,4 @@ Template: copy `0000-template.md`.
 | 0017 | [Security-only dependency updates](0017-security-only-updates.md)      | Accepted |
 | 0018 | [solid-ui components and shadcn tokens](0018-solid-ui-theme.md)        | Accepted |
 | 0019 | [Lab workspace and annotations](0019-lab-workspace-and-annotations.md) | Accepted |
+| 0021 | [Motion tokens and loading states](0021-motion-and-loading.md)         | Accepted |

@@ -20,6 +20,11 @@
   --success: light-dark(var(--success-500), var(--success-300));
   --border: light-dark(var(--neutral-200), color-mix(in oklab, var(--neutral-0) 10%, transparent));
   --input: light-dark(var(--neutral-400), var(--neutral-500));
+  --skeleton: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --skeleton-highlight: light-dark(
+    color-mix(in oklab, var(--neutral-0) 70%, transparent),
+    color-mix(in oklab, var(--neutral-0) 8%, transparent)
+  );
   --ring: light-dark(var(--neutral-600), var(--neutral-300));
   --overlay: color-mix(in oklab, var(--neutral-1000) 10%, transparent);
 }

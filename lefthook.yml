@@ -12,7 +12,7 @@ pre-commit:
       glob: "apps/*/src/**/*.{ts,tsx}"
       run: pnpm check:boundaries
     colors:
-      glob: "{apps/*/src,packages/ui/src}/**/*.{ts,tsx,css}"
+      glob: "*.{ts,tsx,css}"
       run: pnpm check:colors
 pre-push:
   commands:

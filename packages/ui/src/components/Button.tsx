@@ -6,7 +6,7 @@ import { merge, omit } from "solid-js"
 import { cn } from "../lib/cn.ts"
 
 const buttonVariants = cva(
-  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-all outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button cn-button inline-flex shrink-0 items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,box-shadow,scale] duration-(--duration-press) ease-out outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {

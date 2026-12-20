@@ -3,7 +3,13 @@ import { expect, type Page } from "@playwright/test"
 
 const settle = (page: Page) =>
   page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getTiming().iterations === Number.POSITIVE_INFINITY,
+      ),
   )
 
 const scan = async (page: Page) => {

@@ -1,4 +1,4 @@
-import { ThemeToggle } from "@app/ui"
+import { Shimmer, ThemeToggle } from "@app/ui"
 import { useLocation } from "@solidjs/router"
 import type { JSX } from "@solidjs/web"
 import { createEffect, Errored, Loading } from "solid-js"
@@ -73,8 +73,8 @@ export function Shell(props: { children?: JSX.Element }) {
         >
           <Loading
             fallback={
-              <p role="status" class="text-sm text-muted-foreground">
-                {t("app.loading")}
+              <p role="status" class="text-sm">
+                <Shimmer>{t("app.loading")}</Shimmer>
               </p>
             }
           >
