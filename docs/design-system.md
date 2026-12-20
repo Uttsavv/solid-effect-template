@@ -126,3 +126,21 @@ list fallback is the reference. `Shimmer` sweeps a highlight across text for a
 pending label such as "Saving…"; its resting colour is `text-muted-foreground`,
 so contrast holds at every frame. Colours come from `--skeleton` and
 `--skeleton-highlight` in `tokens.css`. See ADR 0021.
+
+## 9. Tables
+
+Use `Table` and its parts (`TableHeader`, `TableBody`, `TableFooter`,
+`TableRow`, `TableHead`, `TableCell`, `TableCaption`) from `@app/ui`, copied
+from solid-ui. The component enforces what it can:
+
+- `numeric` on a `TableCell` aligns it to the end in tabular figures; give the
+  matching `TableHead` `align="end"`. Text stays start-aligned.
+- `TableHead` defaults to `scope="col"`; pass `scope="row"` for a cell that
+  names its row.
+- `density`: `condensed` 40px, `regular` 48px (default), `relaxed` 56px rows.
+  On touch screens rows and headers are at least 44px.
+- `striped` for wide tables, `stickyHeader` with a `max-h-*` in
+  `containerClass` for long ones.
+
+Always add a `TableCaption` (use `class="sr-only"` to hide it): axe in
+`pnpm test:lab` checks the lab's Table story in light and dark.
