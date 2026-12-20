@@ -13,7 +13,6 @@
     "tag": true
   },
   "ignore": [
-    "@app/bench",
-    "@app/lab"
+    "@app/bench"
   ]
 }
