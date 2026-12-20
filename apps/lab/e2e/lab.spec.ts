@@ -54,6 +54,17 @@ test("the theme builder restyles the lab live and persists", async ({ page }) =>
   await expect.poll(() => save.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(before)
 })
 
+test("the shadow strength knob deepens every shadow", async ({ page }) => {
+  await page.goto("/#/theme-builder")
+  const dialog = page.getByRole("main").getByText("Dialog", { exact: true })
+  const before = await dialog.evaluate((el) => getComputedStyle(el).boxShadow)
+
+  await page.getByRole("slider", { name: "Shadow strength" }).focus()
+  await page.keyboard.press("ArrowRight")
+  await expect(page.locator("html")).toHaveAttribute("style", /--shadow-strength: 1\.25/)
+  await expect.poll(() => dialog.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before)
+})
+
 test("the showcase previews each theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto("/#/theme-builder")

@@ -27,6 +27,26 @@
   );
   --ring: light-dark(var(--neutral-600), var(--neutral-300));
   --overlay: color-mix(in oklab, var(--neutral-1000) 10%, transparent);
+
+  --shadow-strength: 1;
+  --shadow-ink: var(--neutral-1000);
+  --shadow-1: color-mix(in oklab, var(--shadow-ink) calc(5% * var(--shadow-strength)), transparent);
+  --shadow-2: color-mix(
+    in oklab,
+    var(--shadow-ink) calc(10% * var(--shadow-strength)),
+    transparent
+  );
+  --shadow-3: color-mix(
+    in oklab,
+    var(--shadow-ink) calc(25% * var(--shadow-strength)),
+    transparent
+  );
+  --elevation-xs: 0 1px 2px 0 var(--shadow-1);
+  --elevation-sm: 0 1px 3px 0 var(--shadow-2), 0 1px 2px -1px var(--shadow-2);
+  --elevation-md: 0 4px 6px -1px var(--shadow-2), 0 2px 4px -2px var(--shadow-2);
+  --elevation-lg: 0 10px 15px -3px var(--shadow-2), 0 4px 6px -4px var(--shadow-2);
+  --elevation-xl: 0 20px 25px -5px var(--shadow-2), 0 8px 10px -6px var(--shadow-2);
+  --elevation-2xl: 0 25px 50px -12px var(--shadow-3);
 }
 
 :root,
