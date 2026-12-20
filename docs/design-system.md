@@ -1,7 +1,8 @@
 # Customising the design system
 
-Everything visual comes from one file, `packages/ui/src/tokens.css`. Tailwind
-utilities and ui-sdk components both read it, so a change there reaches every
+Everything visual comes from one file, `packages/ui/src/tokens.css`. It uses
+shadcn/ui's token names, and Tailwind utilities, solid-ui components and ui-sdk
+components all read it, so a change there reaches every
 button, input, card and page at once, in light and dark.
 
 ## 1. Rebrand in five variables
@@ -9,10 +10,10 @@ button, input, card and page at once, in light and dark.
 ```css
 :root {
   --brand-hue: 155; /* 0–360 on the OKLCH wheel: 262 violet-blue, 155 green, 25 red, 70 amber */
-  --brand-chroma: 0.14; /* colourfulness, 0 (grey) to about 0.2 */
+  --brand-chroma: 0.14; /* colourfulness, 0 (the default, shadcn neutral) to about 0.2 */
   --neutral-hue: 155; /* tint of greys and surfaces; match the brand for a warm or cool feel */
   --neutral-chroma: 0.015; /* keep tiny: 0 is pure grey */
-  --radius: 1rem; /* 0 square, 0.5rem default, 1rem pill-like */
+  --radius: 1rem; /* 0 square, 0.625rem default, 1rem pill-like */
   --density: 1; /* spacing scale for ui-sdk controls: 0.875 compact, 1.125 roomy */
 }
 ```
@@ -27,67 +28,65 @@ draw.
 
 ## 2. Fonts
 
-Set `--ds-font-sans` and `--ds-font-mono`. Self-host the font files under
+Set `--font-sans-stack` and `--font-mono-stack`. Self-host the font files under
 `apps/web/public/fonts` with `@font-face` in `styles.css`; the CSP allows
 `font-src 'self'` only, so third-party font CDNs are blocked on purpose.
 
 ## 3. Individual colours
 
-Override any `--ds-*` token (`--ds-bg`, `--ds-surface`, `--ds-muted`,
-`--ds-border`, `--ds-input`, `--ds-primary`, `--ds-destructive`,
-`--ds-success`, `--ds-ring`). Give both values: `light-dark(<light>, <dark>)`.
-Keep text on `--ds-primary` at 4.5:1 or more, including the hover tint
-(ui-sdk mixes 15% background into the primary on hover). The e2e suite runs
+Override any token (`--background`, `--foreground`, `--card`, `--popover`,
+`--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`,
+`--success`, `--border`, `--input`, `--ring`, and their `-foreground` pairs).
+Give both values: `light-dark(<light>, <dark>)`. Keep text on `--primary` at
+4.5:1 or more, including the hover tint (solid-ui buttons drop to 80% on
+hover). The e2e suite runs
 axe on every page in both themes and fails on a contrast miss; `pnpm test:lab`
 does the same for every component.
 
 ## 4. Using tokens in markup
 
-Tailwind classes map to the tokens: `bg-bg`, `bg-surface`, `bg-primary`,
-`text-fg`, `text-muted-fg`, `text-primary-fg`, `border-border`,
-`text-destructive`, `rounded-sm|md|lg`, `font-sans|mono`. Add a new token by
-defining `--ds-x` in `tokens.css` and `--color-x: var(--ds-x)` under
+Tailwind classes map to the tokens with shadcn's names: `bg-background`,
+`bg-card`, `bg-muted`, `bg-primary`, `text-foreground`,
+`text-muted-foreground`, `text-primary-foreground`, `border-border`,
+`ring-ring`, `text-destructive`, `rounded-sm|md|lg|xl`, `font-sans|mono`. Add a
+new token by defining `--x` in `tokens.css` and `--color-x: var(--x)` under
 `@theme inline` in `styles.css`.
 
 ## 5. Components
 
-Use ui-sdk components straight from `@ui-sdk/solid/<name>` (button, input,
-textarea, select, dialog, menu, tabs, toast and the rest of its catalog).
-They bring keyboard support, focus management and ARIA. Variants are data
-attributes: `<Button data-variant="solid">`.
+Start with the solid-ui components in `@app/ui`: `Button` (`variant`:
+default, outline, secondary, ghost, destructive, link; `size`: xs, sm,
+default, lg, icon), `buttonVariants` for links that look like buttons, `Card`
+with its parts, `Input` and `TextField`. They are copied from
+[solid-ui](https://www.solid-ui.com) (style nova) and styled by
+`packages/ui/src/solid-ui.css`, scoped under `.style-nova` on `<body>`. Port
+more the same way: copy the component and its nova rules, drop comments and
+point imports at `../lib/cn.ts`. See ADR 0018.
 
-To restyle one part everywhere, target its `data-slot` in `styles.css`
-inside `@layer components`:
+ui-sdk components from `@ui-sdk/solid/<name>` still work for anything not
+ported yet; `web.css` styles them from the same tokens. To restyle one part
+everywhere, target its `data-slot` in `styles.css` inside `@layer components`.
+For a one-off, add Tailwind classes on the element. Don't use `!important`.
 
-```css
-@layer components {
-  [data-slot="button"] {
-    font-weight: 600;
-  }
-  [data-slot="button"][data-variant="solid"] {
-    letter-spacing: 0.01em;
-  }
-}
-```
-
-For a one-off, add Tailwind classes on the element; utilities beat
-component styles. Don't use `!important`.
-
-`@app/ui` holds only compositions that hide real complexity, such as
-`TextField` (label, description and error wired to the input) and
-`ThemeToggle`. Add one only when it saves every caller real work.
+Links have no underline by default. Underline inline links on hover with
+`underline-offset-4 hover:underline`. Nav links mark the current page with the
+router's `aria-current="page"`, a filled background and a heavier weight.
 
 ## 6. Themes
 
-Light and dark follow the OS. The toggle writes `data-theme="light|dark"` on
-`<html>` and remembers it; a nonce'd boot script applies it before paint. For a
-light-only product set `color-scheme: light` on `:root` in `tokens.css`.
+Auto follows the OS. The toggle offers Light, Dark and Darker (near-black for
+OLED screens), writes `data-theme` on `<html>` and remembers it; a nonce'd boot
+script applies it before paint. Each theme is a `:root[data-theme="x"]` block
+in `tokens.css`. To add one, add a block and an entry in `themes` in
+`ThemeToggle.tsx`; the `dark:` variant covers `dark` and `darker`. For a
+light-only product set `color-scheme: light` on `:root`.
 
 ## 7. How the cascade is wired
 
 `styles.css` imports, in order: ui-sdk's `layer.css` (behaviour CSS in the
 lowest `ui-sdk` layer), `tokens.css` (unlayered, so token values always win),
-Tailwind, then ui-sdk's `web.css` inside `layer(components)` so Tailwind's
-reset sits below it and utilities above it. Don't move `tokens.css` into a
+Tailwind, ui-sdk's `web.css` inside `layer(components)` so Tailwind's
+reset sits below it and utilities above it, then `solid-ui.css` unlayered so
+solid-ui's rules win over ui-sdk's defaults. Don't move `tokens.css` into a
 layer: ui-sdk's own defaults (black primary, square corners) would then
 override the brand. `e2e/design-system.spec.ts` guards this.

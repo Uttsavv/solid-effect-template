@@ -1,6 +1,13 @@
-import { TextField } from "@app/ui"
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  TextField,
+} from "@app/ui"
 import { useNavigate } from "@solidjs/router"
-import { Button } from "@ui-sdk/solid/button"
 import type { Schema } from "effect"
 import { createSignal, For, Show } from "solid-js"
 import { type FieldErrors, focusFirstError, parseForm } from "../../lib/forms.ts"
@@ -17,6 +24,7 @@ type Fields = Record<string, Schema.Top & { readonly DecodingServices: never }>
 
 export function AuthForm<F extends Fields>(props: {
   title: string
+  description?: string
   submitLabel: string
   schema: Schema.Struct<F>
   messages: { readonly [K in keyof F]: string }
@@ -50,49 +58,69 @@ export function AuthForm<F extends Fields>(props: {
   }
 
   return (
-    <section class="mx-auto flex w-full max-w-sm flex-col gap-6">
-      <h1 class="text-2xl font-semibold tracking-tight">{props.title}</h1>
-      <form
-        method="post"
-        class="flex flex-col gap-4"
-        onSubmit={onSubmit}
-        aria-busy={busy() ? "true" : "false"}
-        novalidate
-      >
-        <For each={props.fields}>
-          {(field) => (
-            <TextField
-              name={field.name}
-              label={field.label}
-              type={field.type ?? "text"}
-              autocomplete={field.autocomplete}
-              description={field.description}
-              error={errors()[field.name]}
-              required
-            />
-          )}
-        </For>
-        <Show when={errors().form}>
-          {(message) => (
-            <p
-              ref={(el) => {
-                alert = el
-              }}
-              role="alert"
-              tabindex="-1"
-              class="text-sm text-destructive"
+    <section class="mx-auto flex w-full max-w-sm flex-col gap-4 pt-2 sm:pt-8">
+      <Card class="shadow-xs">
+        <CardHeader>
+          <CardTitle>
+            <h1 class="text-xl font-semibold tracking-tight">{props.title}</h1>
+          </CardTitle>
+          <Show when={props.description}>
+            <CardDescription>{props.description}</CardDescription>
+          </Show>
+        </CardHeader>
+        <CardContent>
+          <form
+            method="post"
+            class="flex flex-col gap-4"
+            onSubmit={onSubmit}
+            aria-busy={busy() ? "true" : "false"}
+            novalidate
+          >
+            <For each={props.fields}>
+              {(field) => (
+                <TextField
+                  name={field.name}
+                  label={field.label}
+                  type={field.type ?? "text"}
+                  autocomplete={field.autocomplete}
+                  description={field.description}
+                  error={errors()[field.name]}
+                  required
+                />
+              )}
+            </For>
+            <Show when={errors().form}>
+              {(message) => (
+                <p
+                  ref={(el) => {
+                    alert = el
+                  }}
+                  role="alert"
+                  tabindex="-1"
+                  class="text-sm text-destructive"
+                >
+                  {message()}
+                </p>
+              )}
+            </Show>
+            <Button
+              type="submit"
+              size="lg"
+              class="mt-1 w-full"
+              disabled={busy()}
+              focusableWhenDisabled
             >
-              {message()}
-            </p>
-          )}
-        </Show>
-        <Button type="submit" data-variant="solid" disabled={busy()} focusableWhenDisabled>
-          {props.submitLabel}
-        </Button>
-      </form>
-      <p class="text-sm text-muted-fg">
+              {props.submitLabel}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+      <p class="text-center text-sm text-muted-foreground">
         {props.footer.text}{" "}
-        <a href={props.footer.href} class="text-primary underline">
+        <a
+          href={props.footer.href}
+          class="font-medium text-foreground underline-offset-4 hover:underline"
+        >
           {props.footer.link}
         </a>
       </p>

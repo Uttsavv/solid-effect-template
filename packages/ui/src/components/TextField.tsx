@@ -1,7 +1,7 @@
 import { Field, FieldDescription, FieldError, FieldLabel } from "@ui-sdk/solid/field"
-import { Input } from "@ui-sdk/solid/input"
 import { Textarea } from "@ui-sdk/solid/textarea"
 import { Show } from "solid-js"
+import { Input } from "./Input.tsx"
 
 export type TextFieldProps = {
   name: string
@@ -19,8 +19,12 @@ export type TextFieldProps = {
 
 export function TextField(props: TextFieldProps) {
   return (
-    <Field name={props.name} invalid={props.error !== undefined}>
-      <FieldLabel>{props.label}</FieldLabel>
+    <Field
+      name={props.name}
+      invalid={props.error !== undefined}
+      class="group/field cn-field flex w-full flex-col"
+    >
+      <FieldLabel class="cn-label cn-field-label flex w-fit">{props.label}</FieldLabel>
       <Show
         when={props.multiline}
         fallback={
@@ -31,6 +35,7 @@ export function TextField(props: TextFieldProps) {
             placeholder={props.placeholder}
             minlength={props.minLength}
             maxlength={props.maxLength}
+            class="h-9"
           />
         }
       >
@@ -40,12 +45,13 @@ export function TextField(props: TextFieldProps) {
           minlength={props.minLength}
           maxlength={props.maxLength}
           rows={4}
+          class="cn-textarea flex min-h-16 w-full outline-none placeholder:text-muted-foreground"
         />
       </Show>
       <Show when={props.description}>
-        <FieldDescription>{props.description}</FieldDescription>
+        <FieldDescription class="cn-field-description">{props.description}</FieldDescription>
       </Show>
-      <FieldError>{props.error}</FieldError>
+      <FieldError class="cn-field-error">{props.error}</FieldError>
     </Field>
   )
 }

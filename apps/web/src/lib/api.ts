@@ -81,12 +81,12 @@ const makeClient = (baseUrl: string) =>
 
 type Client = Effect.Success<ReturnType<typeof makeClient>>
 
-const clients = new Map<string, Promise<Client>>()
+const clients = new Map<string, Client>()
 
 const clientFor = (baseUrl: string) => {
   let client = clients.get(baseUrl)
   if (!client) {
-    client = Effect.runPromise(makeClient(baseUrl))
+    client = Effect.runSync(makeClient(baseUrl))
     clients.set(baseUrl, client)
   }
   return client
@@ -111,7 +111,7 @@ export const api = async <A, E>(call: (client: Client) => Effect.Effect<A, E>): 
   const baseUrl = isServer
     ? (event?.locals.apiOrigin ?? "http://localhost:3000")
     : window.location.origin
-  const client = await clientFor(baseUrl)
+  const client = clientFor(baseUrl)
   const program = call(client).pipe(
     Effect.timeout(isServer ? SERVER_TIMEOUT : BROWSER_TIMEOUT),
     Effect.provideService(CurrentCall, isServer ? serverCall(event) : CurrentCall.defaultValue()),

@@ -1,7 +1,6 @@
 import { CreateNote, type NoteId, NoteLimits } from "@app/contract"
-import { TextField } from "@app/ui"
+import { Button, Card, CardContent, TextField } from "@app/ui"
 import { revalidate } from "@solidjs/router"
-import { Button } from "@ui-sdk/solid/button"
 import {
   action,
   createMemo,
@@ -100,38 +99,46 @@ export function NotesBoard() {
 
   return (
     <section class="flex flex-col gap-6">
-      <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-semibold tracking-tight">
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-3xl font-semibold tracking-tight">
           {t("notes.title", { name: me()?.name ?? "" })}
         </h1>
-        <Button onClick={signOutAndLeave}>{t("auth.signOut")}</Button>
+        <Button variant="outline" onClick={signOutAndLeave}>
+          {t("auth.signOut")}
+        </Button>
       </div>
 
-      <form
-        method="post"
-        class="flex flex-col gap-3 rounded-lg border border-border p-4"
-        onSubmit={onSubmit}
-        aria-busy={saving() ? "true" : "false"}
-        novalidate
-      >
-        <TextField
-          name="title"
-          label={t("notes.titleLabel")}
-          error={errors().title}
-          maxLength={NoteLimits.titleMax}
-          required
-        />
-        <TextField
-          name="body"
-          label={t("notes.bodyLabel")}
-          error={errors().body}
-          maxLength={NoteLimits.bodyMax}
-          multiline
-        />
-        <Button type="submit" data-variant="solid" disabled={saving()} focusableWhenDisabled>
-          {t("notes.add")}
-        </Button>
-      </form>
+      <Card class="shadow-xs">
+        <CardContent>
+          <form
+            method="post"
+            class="flex flex-col gap-4"
+            onSubmit={onSubmit}
+            aria-busy={saving() ? "true" : "false"}
+            novalidate
+          >
+            <TextField
+              name="title"
+              label={t("notes.titleLabel")}
+              error={errors().title}
+              maxLength={NoteLimits.titleMax}
+              required
+            />
+            <TextField
+              name="body"
+              label={t("notes.bodyLabel")}
+              error={errors().body}
+              maxLength={NoteLimits.bodyMax}
+              multiline
+            />
+            <div class="flex justify-end">
+              <Button type="submit" disabled={saving()} focusableWhenDisabled>
+                {t("notes.add")}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       <Show when={failure()}>
         {(message) => (
@@ -171,7 +178,7 @@ export function NotesBoard() {
             <For
               each={visible()}
               fallback={
-                <li class="text-muted-fg">
+                <li class="text-muted-foreground">
                   {t(notes.length > 0 ? "notes.noMatches" : "notes.empty")}
                 </li>
               }
@@ -179,7 +186,7 @@ export function NotesBoard() {
               {(note, index) => (
                 <li
                   class={[
-                    "flex items-start justify-between gap-4 rounded-md border p-3",
+                    "flex items-start justify-between gap-4 rounded-lg border bg-card p-4",
                     {
                       "border-dashed border-input": !!note.pending,
                       "border-border": !note.pending,
@@ -190,14 +197,18 @@ export function NotesBoard() {
                   <div class="min-w-0">
                     <h3 class="font-medium">{note.title}</h3>
                     <Show when={note.body}>
-                      <p class="text-sm whitespace-pre-wrap text-muted-fg">{note.body}</p>
+                      <p class="text-sm whitespace-pre-wrap text-muted-foreground">{note.body}</p>
                     </Show>
                   </div>
                   <Show
                     when={!note.pending}
-                    fallback={<span class="text-sm text-muted-fg italic">{t("notes.saving")}</span>}
+                    fallback={
+                      <span class="text-sm text-muted-foreground italic">{t("notes.saving")}</span>
+                    }
                   >
                     <Button
+                      variant="ghost"
+                      size="sm"
                       data-delete
                       aria-label={t("notes.delete", { title: note.title })}
                       onClick={() => onDelete(note, index())}
