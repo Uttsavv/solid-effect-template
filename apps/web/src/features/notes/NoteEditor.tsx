@@ -76,7 +76,7 @@ export function NoteEditor(props: {
         <Button type="button" variant="ghost" onClick={() => props.onCancel()}>
           {t("app.cancel")}
         </Button>
-        <Button type="submit" disabled={busy()} focusableWhenDisabled>
+        <Button type="submit" variant="secondary" disabled={busy()} focusableWhenDisabled>
           {t("app.save")}
         </Button>
       </div>
