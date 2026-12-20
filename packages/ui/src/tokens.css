@@ -45,6 +45,8 @@
     oklch(0.62 var(--neutral-chroma) var(--neutral-hue)),
     oklch(0.55 var(--neutral-chroma) var(--neutral-hue))
   );
+  --skeleton: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --skeleton-highlight: light-dark(oklch(1 0 0 / 70%), oklch(1 0 0 / 8%));
   --ring: light-dark(
     oklch(0.45 var(--neutral-chroma) var(--neutral-hue)),
     oklch(0.708 var(--neutral-chroma) var(--neutral-hue))
