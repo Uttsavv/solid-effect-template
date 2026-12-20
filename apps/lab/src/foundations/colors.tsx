@@ -286,7 +286,7 @@ function Colors() {
       </DocSection>
       <DocSection
         title="All tokens"
-        lead="Every semantic token in packages/ui/src/tokens.css, resolved in each theme. Components use only these. Changes on the Rebrand page show here live."
+        lead="Every semantic token in packages/ui/src/tokens.css, resolved in each theme. Components use only these. Changes in the Theme builder show here live."
       >
         <div class="overflow-x-auto">
           <table class="w-full border-collapse text-sm">

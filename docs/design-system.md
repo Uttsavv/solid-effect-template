@@ -24,9 +24,13 @@ amber). Chroma 0 is shadcn's neutral grey; keep the neutral below about 0.02.
 Then run `pnpm palette`. Shape lives in `tokens.css`: `--radius` (0 square,
 0.625rem default, 1rem pill-like) and `--density` (0.875 compact, 1.125 roomy).
 
-Try values live first: `pnpm lab`, then open **Rebrand**. It regenerates the
-ramps with the same code as `pnpm palette`, lists any step culori had to clamp
-into sRGB, and copies the result. The **Colour** page measures contrast.
+Try values live first: `pnpm lab` opens on the **Theme builder**. Pick a
+preset or move the knobs (brand and neutral hue and chroma, radius, border
+strength, font, density) and a sample app (dashboard, data table, settings,
+overlays, empty and error states, sign-in) updates as you go, in Light, Dark
+or Darker. It regenerates the ramps with the same code as `pnpm palette`, and
+**Copy** gives the `palette.ts` config and the CSS for `tokens.css`. The
+**Colour** page measures contrast.
 
 ## Colour rules
 
