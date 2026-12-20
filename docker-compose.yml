@@ -49,6 +49,12 @@ services:
       NODE_ENV: production
       PUBLIC_URL: https://${SITE_ADDRESS:-localhost}
       TRUST_PROXY: "true"
+      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-}
+      TRUSTED_ORIGINS: ${TRUSTED_ORIGINS:-}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-}
+      RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-}
+      API_DOCS: ${API_DOCS:-}
       APP_VERSION: ${APP_VERSION:-dev}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       FEATURE_FLAGS: ${FEATURE_FLAGS:-}
@@ -59,7 +65,12 @@ services:
   web:
     <<: *hardening
     image: app-web
-    build: { context: ., dockerfile: infra/docker/web.Dockerfile }
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        VITE_APP_NAME: ${VITE_APP_NAME:-App}
+        VITE_ANALYTICS: ${VITE_ANALYTICS:-none}
     stop_grace_period: 25s
     environment:
       NODE_ENV: production

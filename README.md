@@ -9,20 +9,19 @@ security, observability, accessibility and tooling a real app needs on day one.
 ```sh
 corepack enable
 pnpm install
-cp .env.example .env            # set BETTER_AUTH_SECRET: openssl rand -hex 32
-docker compose -f docker-compose.dev.yml up -d db
-pnpm db:migrate
+pnpm bootstrap                   # .env with generated secrets, Postgres, migrations
 pnpm dev                         # web on :5173, api on :3000
 pnpm test:e2e                    # starts both apps if they aren't running
 ```
 
 Open http://localhost:5173, create an account, add a note. API docs are at
-http://localhost:5173/api/docs.
+http://localhost:5173/api/docs. `pnpm db:start`, `pnpm db:stop` and
+`pnpm db:studio` manage the development database.
 
 ## Production-like run
 
 ```sh
-cp .env.example .env   # set BETTER_AUTH_SECRET (openssl rand -hex 32),
+pnpm bootstrap         # or copy .env.example and set BETTER_AUTH_SECRET,
                        # POSTGRES_PASSWORD and POSTGRES_APP_PASSWORD
 docker compose up --build
 ```
@@ -53,7 +52,7 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 | Lab      | Dev-only component and token workbench, axe in both themes   | `apps/lab`          |
 | Tests    | Vitest + `@effect/vitest`, Playwright + axe                  |                     |
 | Bench    | tinybench micro, autocannon load, bundle budget              | `bench`             |
-| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets, Renovate    |                     |
+| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets              |                     |
 | CI       | lint, types, tests, e2e, audit, gitleaks, CodeQL, Trivy, lab | `.github/workflows` |
 
 ## Customise
@@ -67,6 +66,8 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 - **Design system:** `docs/design-system.md` (rebrand in five variables).
 - **Lab:** `pnpm lab` opens http://localhost:5180 with every component and token,
   a live rebrand panel and a contrast table. Never built for production (ADR 0015).
+- **Settings:** one config per domain in `apps/api/src/config`, merged in
+  `AppConfig`. The env parity test tells you where a new variable is missing (ADR 0016).
 - **Decisions:** `docs/adr`. Code has no comments by design (ADR 0002).
 
 ## Benchmarks

@@ -1,11 +1,13 @@
 import { Effect, Layer, Logger, References } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { OtlpLogger, OtlpSerialization, OtlpTracer } from "effect/observability"
-import { AppConfig } from "../Config.ts"
+import { RuntimeConfig } from "../config/Runtime.ts"
+import { TelemetryConfig } from "../config/Telemetry.ts"
 
 export const ObservabilityLive = Layer.unwrap(
   Effect.gen(function* () {
-    const config = yield* AppConfig
+    const config = yield* RuntimeConfig
+    const { otlpEndpoint } = yield* TelemetryConfig
     const logger =
       config.env === "production"
         ? Logger.layer([Logger.consoleJson])
@@ -14,7 +16,7 @@ export const ObservabilityLive = Layer.unwrap(
       References.MinimumLogLevel,
       config.env === "production" ? "Info" : "Debug",
     )
-    if (!config.otlpEndpoint) return Layer.mergeAll(logger, level)
+    if (!otlpEndpoint) return Layer.mergeAll(logger, level)
 
     const resource = {
       serviceName: "api",
@@ -22,9 +24,9 @@ export const ObservabilityLive = Layer.unwrap(
       attributes: { "deployment.environment": config.env },
     }
     const otlp = Layer.mergeAll(
-      OtlpTracer.layer({ url: `${config.otlpEndpoint}/v1/traces`, resource }),
+      OtlpTracer.layer({ url: `${otlpEndpoint}/v1/traces`, resource }),
       OtlpLogger.layer({
-        url: `${config.otlpEndpoint}/v1/logs`,
+        url: `${otlpEndpoint}/v1/logs`,
         resource,
         mergeWithExisting: true,
       }),

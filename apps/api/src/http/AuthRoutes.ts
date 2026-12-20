@@ -3,7 +3,7 @@ import { Data, Effect, Option } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { RateLimiter } from "effect/persistence"
 import { Auth } from "../auth/Auth.ts"
-import { AppConfig } from "../Config.ts"
+import { HttpConfig } from "../config/Http.ts"
 import { CanonicalLog } from "./CanonicalLog.ts"
 import { clientIp } from "./ClientIp.ts"
 import { json } from "./Edge.ts"
@@ -26,7 +26,7 @@ const emailOf = (body: ArrayBuffer) => {
 export const AuthRoutes = HttpRouter.use((router) =>
   Effect.gen(function* () {
     const auth = yield* Auth
-    const config = yield* AppConfig
+    const config = yield* HttpConfig
     const limiter = yield* RateLimiter.RateLimiter
     yield* router.add("*", "/api/auth/*", (req) =>
       Effect.gen(function* () {

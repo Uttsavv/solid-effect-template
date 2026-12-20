@@ -1,30 +1,31 @@
 import { Authenticated, CurrentUser, CurrentUserView, Unauthenticated, UserId } from "@app/contract"
 import { Effect, Layer, Redacted } from "effect"
-import { AppConfig } from "../src/Config.ts"
+import { type AppConfig, provideAppConfig } from "../src/config/AppConfig.ts"
 
-export const testConfig = (overrides: Partial<AppConfig["Service"]> = {}) =>
-  Layer.succeed(
-    AppConfig,
-    AppConfig.of({
-      env: "production",
-      port: 0,
-      version: "test",
+type Overrides = { readonly [K in keyof AppConfig]?: Partial<AppConfig[K]> }
+
+export const testConfig = (overrides: Overrides = {}) =>
+  provideAppConfig({
+    runtime: { env: "production", port: 0, version: "test", ...overrides.runtime },
+    http: {
       publicUrl: new URL("https://app.example.com"),
       trustedOrigins: ["https://app.example.com"],
       secureTransport: true,
-      databaseUrl: Redacted.make(process.env.TEST_DATABASE_URL ?? "postgres://unused"),
-      authSecret: Redacted.make("0".repeat(64)),
       trustProxy: false,
       trustedProxyHops: 1,
       rateLimit: { limit: 100, windowSeconds: 60 },
       maxBodyBytes: 64 * 1024,
-      otlpEndpoint: undefined,
       apiDocs: false,
-      flagOverrides: {},
-      ...overrides,
-    }),
-  )
-
+      ...overrides.http,
+    },
+    database: {
+      url: Redacted.make(process.env.TEST_DATABASE_URL ?? "postgres://unused"),
+      ...overrides.database,
+    },
+    auth: { secret: Redacted.make("0".repeat(64)), ...overrides.auth },
+    telemetry: { otlpEndpoint: undefined, ...overrides.telemetry },
+    flags: { overrides: {}, ...overrides.flags },
+  })
 export const user = (id: string, name: string) =>
   new CurrentUserView({
     id: UserId.make(id),

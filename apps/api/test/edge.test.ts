@@ -53,8 +53,10 @@ const makeApp = (options: { rateLimit?: number; databaseUp?: boolean } = {}) => 
     Layer.provide(database),
     Layer.provide(
       testConfig({
-        rateLimit: { limit: options.rateLimit ?? 100, windowSeconds: 60 },
-        maxBodyBytes: 1024,
+        http: {
+          rateLimit: { limit: options.rateLimit ?? 100, windowSeconds: 60 },
+          maxBodyBytes: 1024,
+        },
       }),
     ),
     Layer.provide(HttpServer.layerServices),

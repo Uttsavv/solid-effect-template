@@ -3,7 +3,7 @@ import { Effect, Layer } from "effect"
 import { HttpApiBuilder, HttpApiScalar } from "effect/http-api"
 import { Auth } from "./auth/Auth.ts"
 import { Viewer } from "./auth/Viewer.ts"
-import { AppConfig } from "./Config.ts"
+import { HttpConfig } from "./config/Http.ts"
 import { Database } from "./db/Database.ts"
 import { FeatureFlags } from "./flags/FeatureFlags.ts"
 import { AuthenticatedLive } from "./http/Authenticated.ts"
@@ -20,7 +20,7 @@ export const ApiRoutes = HttpApiBuilder.layer(Api).pipe(
 )
 
 export const DocsRoute = Layer.unwrap(
-  Effect.map(Effect.service(AppConfig), (config) =>
+  Effect.map(Effect.service(HttpConfig), (config) =>
     config.apiDocs ? HttpApiScalar.layer(Api, { path: "/api/docs" }) : Layer.empty,
   ),
 )

@@ -7,7 +7,7 @@ import {
   type Provider,
 } from "@openfeature/server-sdk"
 import { Context, Effect, Layer, Schema } from "effect"
-import { AppConfig } from "../Config.ts"
+import { FlagsConfig } from "../config/Flags.ts"
 import { type Definitions, definitions } from "./definitions.ts"
 
 type Viewer = { readonly userId?: string | undefined }
@@ -96,9 +96,9 @@ export class FeatureFlags extends Context.Service<
     )
 
   static readonly layer = Layer.unwrap(
-    Effect.map(Effect.service(AppConfig), (config) =>
+    Effect.map(Effect.service(FlagsConfig), (config) =>
       FeatureFlags.layerProvider(
-        new InMemoryProvider(toConfiguration(definitions, config.flagOverrides)),
+        new InMemoryProvider(toConfiguration(definitions, config.overrides)),
       ),
     ),
   )
