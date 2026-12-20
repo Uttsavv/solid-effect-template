@@ -10,6 +10,8 @@ export {
   CardTitle,
 } from "./components/Card.tsx"
 export { Input, type InputProps } from "./components/Input.tsx"
+export { Shimmer, type ShimmerProps } from "./components/Shimmer.tsx"
+export { Skeleton, type SkeletonProps } from "./components/Skeleton.tsx"
 export {
   Table,
   type TableAlign,
