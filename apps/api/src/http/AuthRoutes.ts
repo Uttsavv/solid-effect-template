@@ -11,7 +11,10 @@ import { json } from "./Edge.ts"
 class AuthHandlerError extends Data.TaggedError("AuthHandlerError")<{ cause: unknown }> {}
 
 const SIGN_IN = "/api/auth/sign-in/email"
-const ACCOUNT_LIMIT = { limit: 10, window: "15 minutes" } as const
+const SIGN_IN_LIMITS = [
+  { scope: "client", limit: 10, window: "15 minutes" },
+  { scope: "account", limit: 100, window: "1 hour" },
+] as const
 
 const emailOf = (body: ArrayBuffer) => {
   try {
@@ -38,16 +41,24 @@ export const AuthRoutes = HttpRouter.use((router) =>
         if (body && req.method === "POST" && path === SIGN_IN) {
           const email = emailOf(body)
           if (email) {
-            const exceeded = yield* limiter
-              .consume({ ...ACCOUNT_LIMIT, key: `sign-in:${email}`, onExceeded: "fail" })
-              .pipe(
-                Effect.as(false),
-                Effect.catchTag("RateLimiterError", (error) =>
-                  Effect.succeed(error.reason._tag === "RateLimitExceeded"),
+            const ip = clientIp(req, config)
+            const exceeded = yield* Effect.forEach(SIGN_IN_LIMITS, ({ scope, limit, window }) =>
+              limiter
+                .consume({
+                  limit,
+                  window,
+                  key: scope === "client" ? `sign-in:${email}:${ip}` : `sign-in:${email}`,
+                  onExceeded: "fail",
+                })
+                .pipe(
+                  Effect.as(undefined),
+                  Effect.catchTag("RateLimiterError", (error) =>
+                    Effect.succeed(error.reason._tag === "RateLimitExceeded" ? scope : undefined),
+                  ),
                 ),
-              )
+            ).pipe(Effect.map((scopes) => scopes.find((scope) => scope !== undefined)))
             if (exceeded) {
-              yield* CanonicalLog.annotate({ blocked: "account-rate-limit" })
+              yield* CanonicalLog.annotate({ blocked: `sign-in-${exceeded}-limit` })
               return json(
                 TooManyRequests,
                 new TooManyRequests({ message: "Too many sign-in attempts. Try again later." }),
