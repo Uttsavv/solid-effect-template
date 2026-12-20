@@ -125,4 +125,4 @@ wrap the group in `role="status"` with a visually hidden "Loading…". The notes
 list fallback is the reference. `Shimmer` sweeps a highlight across text for a
 pending label such as "Saving…"; its resting colour is `text-muted-foreground`,
 so contrast holds at every frame. Colours come from `--skeleton` and
-`--skeleton-highlight` in `tokens.css`. See ADR 0019.
+`--skeleton-highlight` in `tokens.css`. See ADR 0021.
