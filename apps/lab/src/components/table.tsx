@@ -23,7 +23,7 @@ const plans = [
 
 function Tables() {
   return (
-    <div class="style-nova grid gap-6">
+    <div class="style-vega grid gap-6">
       <Specimen label="Static table">
         <div class="w-full">
           <Table containerClass="rounded-lg border">

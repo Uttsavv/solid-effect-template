@@ -11,7 +11,7 @@ const THEMES = [
   {
     name: "Dark",
     attr: "dark",
-    note: "Follows the system at night.",
+    note: "Charcoal surfaces with lighter cards. Auto uses it at night.",
   },
   {
     name: "Darker",
@@ -68,7 +68,7 @@ function Themes() {
       </DocSection>
       <DocSection
         title="How it works"
-        lead="Every colour token is written once with light-dark(), so a component never needs a dark: variant for colour. Darker only overrides four tokens on top of Dark. The data-theme attribute works on any element, which is how these previews are drawn. The dark: Tailwind variant matches both Dark and Darker for the rare non-colour difference."
+        lead="Every colour token is written once with light-dark(), so a component never needs a dark: variant for colour. Dark is charcoal; Darker overrides five tokens on top of it for a true-black page with near-black cards. The data-theme attribute works on any element, which is how these previews are drawn. The dark: Tailwind variant matches both Dark and Darker for the rare non-colour difference."
       />
       <DocSection title="Usage">
         <Guidance

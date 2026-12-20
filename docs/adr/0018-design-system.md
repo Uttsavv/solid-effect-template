@@ -23,10 +23,10 @@ components are source files in the repo, not a dependency.
   `text-muted-foreground`) and ui-sdk's `--ui-*` variables both map onto the
   tokens, so utilities, solid-ui and ui-sdk components always agree.
 - **Accessible defaults.** The palette is solid-ui's neutral preset (style
-  nova), except `--input` is darker so input edges reach 3:1 and
+  vega), except `--input` is darker so input edges reach 3:1 and
   `--destructive` is darker in light mode so text on it reaches 4.5:1.
 - **Components.** solid-ui components live in `packages/ui/src/components`
-  with their nova rules in `solid-ui.css`, scoped under `.style-nova` on
+  with their vega rules in `solid-ui.css`, scoped under `.style-vega` on
   `<body>`. `TextField` keeps ui-sdk's `Field` for label, description and
   error wiring. Port more from solid-ui when a page needs them; use ui-sdk
   components directly until then. `@app/ui` adds nothing else: thin
@@ -64,7 +64,7 @@ rules go there as sections, not as new records.
 
 ## Consequences
 
-- solid-ui updates are pulled by hand: copy the component and its nova rules,
+- solid-ui updates are pulled by hand: copy the component and its vega rules,
   remove comments (ADR 0002) and fix imports.
 - Agentation (visual annotation for agents) was considered but requires React;
   the lab has its own annotate mode instead.

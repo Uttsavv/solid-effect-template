@@ -9,17 +9,18 @@
 
   color-scheme: light dark;
 
-  --background: light-dark(var(--neutral-0), var(--neutral-900));
+  --background: light-dark(var(--neutral-0), var(--neutral-850));
   --foreground: light-dark(var(--neutral-900), var(--neutral-50));
-  --card: light-dark(var(--neutral-0), var(--neutral-850));
+  --card: light-dark(var(--neutral-0), var(--neutral-800));
   --primary: light-dark(var(--brand-850), var(--brand-200));
   --primary-foreground: light-dark(var(--neutral-50), var(--neutral-850));
-  --secondary: light-dark(var(--neutral-100), var(--neutral-800));
+  --secondary: light-dark(var(--neutral-100), var(--neutral-700));
   --muted-foreground: light-dark(var(--neutral-500), var(--neutral-300));
   --destructive: light-dark(var(--danger-500), var(--danger-300));
+  --destructive-foreground: light-dark(var(--neutral-0), var(--neutral-850));
   --success: light-dark(var(--success-500), var(--success-300));
   --border: light-dark(var(--neutral-200), color-mix(in oklab, var(--neutral-0) 10%, transparent));
-  --input: light-dark(var(--neutral-400), var(--neutral-500));
+  --input: light-dark(var(--neutral-400), var(--neutral-400));
   --skeleton: color-mix(in oklch, var(--foreground) 9%, transparent);
   --skeleton-highlight: light-dark(
     color-mix(in oklab, var(--neutral-0) 70%, transparent),
@@ -90,5 +91,6 @@
   --background: var(--neutral-1000);
   --card: var(--neutral-900);
   --secondary: var(--neutral-850);
+  --input: var(--neutral-500);
   --border: color-mix(in oklab, var(--neutral-0) 12%, transparent);
 }
