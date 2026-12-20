@@ -30,4 +30,4 @@ function Comboboxes() {
   )
 }
 
-export default { group: "Forms", title: "Combobox", view: Comboboxes } satisfies Story
+export default { group: "Inputs", title: "Combobox", view: Comboboxes } satisfies Story

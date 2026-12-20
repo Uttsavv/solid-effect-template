@@ -32,4 +32,4 @@ function Radios() {
   )
 }
 
-export default { group: "Forms", title: "Radio", view: Radios } satisfies Story
+export default { group: "Inputs", title: "Radio", view: Radios } satisfies Story

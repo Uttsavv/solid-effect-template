@@ -22,4 +22,4 @@ function NumberInputs() {
   )
 }
 
-export default { group: "Forms", title: "Number input", view: NumberInputs } satisfies Story
+export default { group: "Inputs", title: "Number input", view: NumberInputs } satisfies Story

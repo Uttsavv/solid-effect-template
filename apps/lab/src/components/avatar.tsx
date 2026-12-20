@@ -23,4 +23,8 @@ function Avatars() {
   )
 }
 
-export default { group: "Display", title: "Avatar and separator", view: Avatars } satisfies Story
+export default {
+  group: "Data display",
+  title: "Avatar and separator",
+  view: Avatars,
+} satisfies Story

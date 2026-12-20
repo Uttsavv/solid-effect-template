@@ -12,4 +12,4 @@ function ThemeToggles() {
   )
 }
 
-export default { group: "App UI", title: "ThemeToggle", view: ThemeToggles } satisfies Story
+export default { group: "Actions", title: "Theme toggle", view: ThemeToggles } satisfies Story
