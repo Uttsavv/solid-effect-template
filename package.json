@@ -8,9 +8,9 @@
   },
   "scripts": {
     "bootstrap": "node --experimental-strip-types scripts/bootstrap.ts",
-    "dev": "pnpm --parallel --filter ./apps/* dev",
+    "dev": "pnpm --parallel --filter './apps/*' dev",
     "lab": "pnpm --filter @app/lab lab",
-    "build": "pnpm -r --filter ./packages/* --filter ./apps/* build",
+    "build": "pnpm -r --filter './packages/*' --filter './apps/*' build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present test",
     "test:e2e": "pnpm --filter @app/web test:e2e",

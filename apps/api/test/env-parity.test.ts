@@ -42,9 +42,11 @@ const apiImageKeys = new Set(
     (match) => match[1],
   ),
 )
+const devCompose = read("docker-compose.dev.yml")
 const composeInterpolated = new Set(
-  [...compose.matchAll(/\$\{([A-Z][A-Z0-9_]*)/g)].map((match) => match[1]),
+  [...`${compose}\n${devCompose}`.matchAll(/\$\{([A-Z][A-Z0-9_]*)/g)].map((match) => match[1]),
 )
+const envExample = read(".env.example")
 const webImageArgs = new Set(
   [...read("infra/docker/web.Dockerfile").matchAll(/^ARG ([A-Z][A-Z0-9_]*)/gm)].map(
     (match) => match[1],
@@ -81,6 +83,14 @@ describe("environment parity", () => {
       (key) => key?.startsWith("VITE_") && !(webImageArgs.has(key) && webBuildArgs.has(key)),
     )
     assert.deepStrictEqual(missing, [])
+  })
+
+  it("points the example DATABASE_URL at the published dev Postgres port", () => {
+    const port = /^POSTGRES_PORT=(\d+)$/m.exec(envExample)?.[1]
+    const urlPort = /^DATABASE_URL=postgres:\/\/[^@]*@localhost:(\d+)\//m.exec(envExample)?.[1]
+    assert.strictEqual(urlPort, port)
+    assert.match(devCompose, /127\.0\.0\.1:\$\{POSTGRES_PORT:-(\d+)\}:5432/)
+    assert.strictEqual(/\$\{POSTGRES_PORT:-(\d+)\}/.exec(devCompose)?.[1], port)
   })
 
   it.effect("keeps no stale keys in .env.example", () =>

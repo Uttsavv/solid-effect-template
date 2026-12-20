@@ -19,15 +19,20 @@ if (existsSync(".env")) {
 
 const env = readFileSync(".env", "utf8")
 const filled = GENERATED.filter((key) => new RegExp(`^${key}=\\s*$`, "m").test(env))
-writeFileSync(
-  ".env",
-  filled.reduce(
-    (text, key) =>
-      text.replace(new RegExp(`^${key}=\\s*$`, "m"), `${key}=${randomBytes(32).toString("hex")}`),
-    env,
-  ),
+const withSecrets = filled.reduce(
+  (text, key) =>
+    text.replace(new RegExp(`^${key}=\\s*$`, "m"), `${key}=${randomBytes(32).toString("hex")}`),
+  env,
 )
 console.log(filled.length > 0 ? `  generated ${filled.join(", ")}` : "  secrets already set")
+
+const port = /^POSTGRES_PORT=(\d+)\s*$/m.exec(withSecrets)?.[1] ?? "5432"
+const synced = withSecrets.replace(
+  /^(DATABASE_URL=postgres:\/\/[^@\s]*@(?:localhost|127\.0\.0\.1)):\d+(\/.*)$/m,
+  `$1:${port}$2`,
+)
+if (synced !== withSecrets) console.log(`  pointed DATABASE_URL at port ${port}`)
+writeFileSync(".env", synced)
 
 step("Postgres")
 try {
