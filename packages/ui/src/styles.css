@@ -57,6 +57,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -121,5 +122,33 @@
     &:hover {
       text-decoration-line: none;
     }
+  }
+}
+
+@layer components {
+  [data-slot="segmented-control"] {
+    border-color: transparent;
+    border-radius: var(--radius-lg);
+    padding: 3px;
+    background: var(--muted);
+  }
+
+  [data-slot="segmented-control-item"] {
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+
+    &[data-checked] {
+      border-color: var(--border);
+      background: var(--background);
+      box-shadow: var(--elevation-sm);
+    }
+  }
+
+  [data-slot="segmented-control-indicator"] {
+    border-color: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--background);
+    box-shadow: var(--elevation-sm);
   }
 }

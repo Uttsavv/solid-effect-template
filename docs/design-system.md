@@ -118,9 +118,9 @@ Start with the solid-ui components in `@app/ui`: `Button` (`variant`:
 default, outline, secondary, ghost, destructive, link; `size`: xs, sm,
 default, lg, icon), `buttonVariants` for links that look like buttons, `Card`
 with its parts, `Input` and `TextField`. They are copied from
-[solid-ui](https://www.solid-ui.com) (style nova) and styled by
-`packages/ui/src/solid-ui.css`, scoped under `.style-nova` on `<body>`. Port
-more the same way: copy the component and its nova rules, drop comments and
+[solid-ui](https://www.solid-ui.com) (style vega) and styled by
+`packages/ui/src/solid-ui.css`, scoped under `.style-vega` on `<body>`. Port
+more the same way: copy the component and its vega rules, drop comments and
 point imports at `../lib/cn.ts`. See ADR 0018.
 
 ui-sdk components from `@ui-sdk/solid/<name>` still work for anything not
@@ -134,7 +134,7 @@ router's `aria-current="page"`, a filled background and a heavier weight.
 
 ## 6. Themes
 
-Auto follows the OS. The toggle offers Light, Dark and Darker (near-black for
+Auto follows the OS. The toggle offers Light, Dark (charcoal: neutral-850 page, lighter neutral-800 cards) and Darker (true black page, near-black cards, for
 OLED screens), writes `data-theme` on `<html>` and remembers it; a nonce'd boot
 script applies it before paint. Each theme is a `[data-theme="x"]` block
 in `tokens.css`. To add one, add a block and an entry in `themes` in

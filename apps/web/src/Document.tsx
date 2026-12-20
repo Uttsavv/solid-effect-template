@@ -22,7 +22,7 @@ export default function Document(props: { children?: JSX.Element }) {
         <script nonce={nonce} innerHTML={themeBootScript} />
         <HydrationScript {...(nonce ? { nonce } : {})} />
       </head>
-      <body class="style-nova min-h-dvh bg-background text-foreground antialiased">
+      <body class="style-vega min-h-dvh bg-background text-foreground antialiased">
         {props.children}
       </body>
     </html>

@@ -116,7 +116,6 @@ export function AuthForm<F extends Fields>(props: {
             </Show>
             <Button
               type="submit"
-              size="lg"
               class="mt-1 w-full"
               disabled={busy() || !hydrated()}
               focusableWhenDisabled={hydrated()}

@@ -18,7 +18,7 @@ Solid without its code.
 
 - `apps/lab` is a separate, client-only Solid 2 app on Vite (port 5180). It
   imports `@app/ui` and `@ui-sdk/solid` exactly as `apps/web` does and carries
-  `style-nova` on its body, so it shows what the product gets.
+  `style-vega` on its body, so it shows what the product gets.
 - It is never built. Its `vite.config.ts` throws on `vite build`, it has no
   `build` or `dev` script, and no Dockerfile copies it. Run it with `pnpm lab`.
 - It reads like design-system docs. The folder a page lives in is its section:
