@@ -22,11 +22,13 @@ export const palette: PaletteConfig = {
 Hue is 0 to 360 on the OKLCH wheel (262 violet-blue, 155 green, 25 red, 70
 amber). Chroma 0 is shadcn's neutral grey; keep the neutral below about 0.02.
 Then run `pnpm palette`. Shape lives in `tokens.css`: `--radius` (0 square,
-0.625rem default, 1rem pill-like) and `--density` (0.875 compact, 1.125 roomy).
+0.625rem default, 1rem pill-like), `--density` (0.875 compact, 1.125 roomy) and
+`--shadow-strength` (0 flat, 1 default, 2 deep). Tailwind's `shadow-*`
+utilities read the `--elevation-*` tokens, so one number scales every shadow.
 
 Try values live first: `pnpm lab` opens on the **Theme builder**. Pick a
 preset or move the knobs (brand and neutral hue and chroma, radius, border
-strength, font, density) and a sample app (dashboard, data table, settings,
+and shadow strength, font, density) and a sample app (dashboard, data table, settings,
 overlays, empty and error states, sign-in) updates as you go, in Light, Dark
 or Darker. It regenerates the ramps with the same code as `pnpm palette`, and
 **Copy** gives the `palette.ts` config and the CSS for `tokens.css`. The

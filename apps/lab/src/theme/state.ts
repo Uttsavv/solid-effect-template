@@ -22,6 +22,7 @@ export type Settings = {
   radius: number
   density: number
   border: number | null
+  shadow: number
   font: FontId
 }
 
@@ -38,6 +39,7 @@ export const DEFAULTS: Settings = {
   radius: read("--radius", 0.625),
   density: read("--density", 1),
   border: null,
+  shadow: read("--shadow-strength", 1),
   font: "inter",
 }
 
@@ -88,6 +90,7 @@ const cssDeclarations = (s: Settings): Array<[string, string]> => {
     ["--radius", `${s.radius}rem`],
     ["--density", String(s.density)],
     ["--font-sans-stack", FONTS[s.font].stack],
+    ["--shadow-strength", String(s.shadow)],
   ]
   if (s.border !== null) {
     list.push([

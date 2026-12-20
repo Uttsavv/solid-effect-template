@@ -497,10 +497,33 @@ function States() {
   )
 }
 
+const LEVELS = [
+  { name: "Raised", class: "shadow-sm" },
+  { name: "Menu", class: "shadow-md" },
+  { name: "Popover", class: "shadow-lg" },
+  { name: "Dialog", class: "shadow-2xl" },
+]
+
+function Elevation() {
+  return (
+    <ul class="grid grid-cols-2 gap-6 rounded-xl bg-muted p-6 md:grid-cols-4">
+      <For each={LEVELS}>
+        {(level) => (
+          <li
+            class={`grid h-24 place-items-center rounded-lg border border-border bg-popover text-sm ${level.class}`}
+          >
+            {level.name}
+          </li>
+        )}
+      </For>
+    </ul>
+  )
+}
+
 function Auth() {
   return (
     <div class="grid place-items-center rounded-xl border border-border bg-muted/40 px-4 py-10">
-      <Card class="w-full max-w-sm">
+      <Card class="w-full max-w-sm shadow-lg">
         <CardHeader>
           <CardTitle>Sign in to Acme</CardTitle>
           <CardDescription>Welcome back. Use your work email.</CardDescription>
@@ -579,6 +602,12 @@ export function Showcase() {
       </Block>
       <Block title="Empty, loading and error" lead="The three states every list needs.">
         <States />
+      </Block>
+      <Block
+        title="Elevation"
+        lead="The shadows floating layers use, from a raised control to a dialog."
+      >
+        <Elevation />
       </Block>
       <Block title="Sign in" lead="An auth screen on a muted page.">
         <Auth />

@@ -24,7 +24,8 @@ import {
   updateTheme,
 } from "./state.ts"
 
-type NumericKey = "brandHue" | "brandChroma" | "neutralHue" | "neutralChroma" | "radius" | "density"
+type NumericKey =
+  "brandHue" | "brandChroma" | "neutralHue" | "neutralChroma" | "radius" | "density" | "shadow"
 
 function Knob(props: {
   label: string
@@ -155,6 +156,7 @@ function Builder() {
               </SliderTrack>
             </SliderControl>
           </Slider>
+          <Knob label="Shadow strength" key="shadow" min={0} max={3} step={0.25} digits={2} />
         </Group>
 
         <Group title="Type and density">

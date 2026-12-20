@@ -69,6 +69,14 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --font-sans: var(--font-sans-stack);
   --font-mono: var(--font-mono-stack);
+  --shadow-2xs: var(--elevation-xs);
+  --shadow-xs: var(--elevation-xs);
+  --shadow-sm: var(--elevation-sm);
+  --shadow: var(--elevation-sm);
+  --shadow-md: var(--elevation-md);
+  --shadow-lg: var(--elevation-lg);
+  --shadow-xl: var(--elevation-xl);
+  --shadow-2xl: var(--elevation-2xl);
 }
 
 @layer base {

@@ -14,7 +14,7 @@ function Elevation() {
     <div class="grid gap-12">
       <DocSection
         title="Layers"
-        lead="Depth comes mostly from surface colour and a hairline border. Shadows are kept for things that float above the page and can be dismissed."
+        lead="Depth comes mostly from surface colour and a hairline border. Shadows are kept for things that float above the page and can be dismissed. Every shadow-* utility reads an --elevation-* token, and --shadow-strength scales them all."
       >
         <div class="grid gap-6 rounded-xl bg-muted p-6 sm:grid-cols-2 xl:grid-cols-4">
           <For each={LAYERS}>
