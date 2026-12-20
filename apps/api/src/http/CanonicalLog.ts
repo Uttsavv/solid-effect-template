@@ -1,7 +1,4 @@
-import { Cause, Context, Effect, Exit, Option } from "effect"
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
-import { AppConfig } from "../Config.ts"
-import { clientIp } from "./ClientIp.ts"
+import { type Cause, Context, Effect } from "effect"
 
 export const CanonicalLogFields = Context.Reference<Record<string, unknown> | undefined>(
   "app/CanonicalLogFields",
@@ -15,45 +12,29 @@ export const CanonicalLog = {
     }),
 }
 
-export const CanonicalLogMiddleware = HttpRouter.middleware(
-  Effect.gen(function* () {
-    const config = yield* AppConfig
-    return (httpEffect) =>
-      Effect.gen(function* () {
-        const req = yield* HttpServerRequest.HttpServerRequest
-        const start = performance.now()
-        const incoming = req.headers["x-request-id"]
-        const requestId =
-          incoming && /^[\w-]{8,128}$/.test(incoming) ? incoming : crypto.randomUUID()
-        const fields: Record<string, unknown> = {}
-        const span = yield* Effect.option(Effect.currentParentSpan)
+const PARAMS = /\s*params:[\s\S]*$/
 
-        return yield* httpEffect.pipe(
-          Effect.provideService(CanonicalLogFields, fields),
-          Effect.map(HttpServerResponse.setHeader("x-request-id", requestId)),
-          Effect.onExit((exit) => {
-            const status = Exit.isSuccess(exit) ? exit.value.status : 500
-            const line = {
-              event: "canonical-log-line",
-              request_id: requestId,
-              ...(Option.isSome(span) ? { trace_id: span.value.traceId } : {}),
-              http_method: req.method,
-              http_path: new URL(req.url, "http://x").pathname,
-              http_status: status,
-              duration_ms: Math.round((performance.now() - start) * 100) / 100,
-              client_ip: clientIp(req, config.trustProxy),
-              user_agent: req.headers["user-agent"],
-              ...fields,
-              ...(Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)
-                ? { error: Cause.pretty(exit.cause) }
-                : {}),
-            }
-            const log =
-              status >= 500 ? Effect.logError : status >= 400 ? Effect.logWarning : Effect.logInfo
-            return log("request").pipe(Effect.annotateLogs(line))
-          }),
-        )
-      })
-  }),
-  { global: true },
-)
+const describe = (value: unknown): string => {
+  if (value instanceof Error || (typeof value === "object" && value !== null)) {
+    const error = value as { _tag?: unknown; name?: unknown; message?: unknown; stack?: unknown }
+    const name = typeof error._tag === "string" ? error._tag : String(error.name ?? "Error")
+    const message = typeof error.message === "string" ? error.message.replace(PARAMS, "") : ""
+    const stack =
+      typeof error.stack === "string"
+        ? error.stack.split("\n").filter((l) => /^\s+at /.test(l))
+        : []
+    return [`${name}: ${message}`, ...stack.slice(0, 8)].join("\n")
+  }
+  return String(value).replace(PARAMS, "")
+}
+
+export const describeFailure = (cause: Cause.Cause<unknown>) =>
+  cause.reasons
+    .flatMap((reason) =>
+      reason._tag === "Fail"
+        ? [describe(reason.error)]
+        : reason._tag === "Die"
+          ? [describe(reason.defect)]
+          : [],
+    )
+    .join("\n\n")

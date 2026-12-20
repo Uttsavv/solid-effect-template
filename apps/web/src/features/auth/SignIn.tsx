@@ -1,7 +1,7 @@
+import { SignInInput } from "@app/contract"
 import { useI18n } from "../../i18n/index.tsx"
 import { AuthForm } from "./AuthForm.tsx"
 import { signIn } from "./client.ts"
-import { SignInFields } from "./schemas.ts"
 
 export function SignIn() {
   const { t } = useI18n()
@@ -9,8 +9,9 @@ export function SignIn() {
     <AuthForm
       title={t("auth.signInTitle")}
       submitLabel={t("auth.signIn")}
-      schema={SignInFields}
-      submit={signIn}
+      schema={SignInInput}
+      messages={{ email: t("validation.email"), password: t("validation.password") }}
+      submit={(input) => signIn(input, t("auth.failed"))}
       fields={[
         { name: "email", label: t("auth.email"), type: "email", autocomplete: "email" },
         {

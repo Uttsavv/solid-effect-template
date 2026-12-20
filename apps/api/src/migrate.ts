@@ -1,16 +1,25 @@
+import { fileURLToPath } from "node:url"
+import { NodeRuntime } from "@effect/platform-node"
 import { drizzle } from "drizzle-orm/node-postgres"
 import { migrate } from "drizzle-orm/node-postgres/migrator"
+import { Config, Data, Effect, Logger, Redacted } from "effect"
 import pg from "pg"
 
-const url = process.env.DATABASE_URL
-if (!url) throw new Error("DATABASE_URL is required")
+class MigrationError extends Data.TaggedError("MigrationError")<{ cause: unknown }> {}
 
-const pool = new pg.Pool({ connectionString: url, max: 1 })
-try {
-  await migrate(drizzle(pool), {
-    migrationsFolder: new URL("../drizzle", import.meta.url).pathname,
+const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url))
+
+const program = Effect.gen(function* () {
+  const url = yield* Config.Redacted("DATABASE_URL")
+  const pool = yield* Effect.acquireRelease(
+    Effect.sync(() => new pg.Pool({ connectionString: Redacted.value(url), max: 1 })),
+    (pool) => Effect.promise(() => pool.end()),
+  )
+  yield* Effect.tryPromise({
+    try: () => migrate(drizzle(pool), { migrationsFolder }),
+    catch: (cause) => new MigrationError({ cause }),
   })
-  console.log(JSON.stringify({ level: "INFO", message: "migrations applied" }))
-} finally {
-  await pool.end()
-}
+  yield* Effect.logInfo("migrations applied").pipe(Effect.annotateLogs({ migrationsFolder }))
+}).pipe(Effect.scoped)
+
+program.pipe(Effect.provide(Logger.layer([Logger.consoleJson])), NodeRuntime.runMain)

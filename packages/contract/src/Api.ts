@@ -8,7 +8,13 @@ import {
   OpenApi,
 } from "effect/http-api"
 import { CreateNote, CurrentUserView, Note, NoteId, UpdateNote } from "./Domain.ts"
-import { NoteNotFound, Unauthenticated } from "./Errors.ts"
+import {
+  Forbidden,
+  NoteNotFound,
+  ServiceUnavailable,
+  TooManyRequests,
+  Unauthenticated,
+} from "./Errors.ts"
 
 export class CurrentUser extends Context.Service<CurrentUser, CurrentUserView>()(
   "app/CurrentUser",
@@ -19,9 +25,17 @@ export class Authenticated extends HttpApiMiddleware.Service<
   { provides: CurrentUser }
 >()("app/Authenticated", { error: Unauthenticated }) {}
 
+export class EdgeGuard extends HttpApiMiddleware.Service<EdgeGuard>()("app/EdgeGuard", {
+  error: [Forbidden, TooManyRequests],
+}) {}
+
 export class SystemApi extends HttpApiGroup.make("system", { topLevel: true }).add(
   HttpApiEndpoint.get("health", "/health", {
     success: Schema.Struct({ status: Schema.Literal("ok"), version: Schema.String }),
+  }),
+  HttpApiEndpoint.get("ready", "/ready", {
+    success: Schema.Struct({ status: Schema.Literal("ready") }),
+    error: ServiceUnavailable,
   }),
 ) {}
 
@@ -56,5 +70,6 @@ export class Api extends HttpApi.make("app")
   .add(SystemApi)
   .add(MeApi)
   .add(NotesApi)
+  .middleware(EdgeGuard)
   .prefix("/api")
   .annotateMerge(OpenApi.annotations({ title: "App API" })) {}

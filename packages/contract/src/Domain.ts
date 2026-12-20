@@ -14,6 +14,31 @@ export class CurrentUserView extends Schema.Class<CurrentUserView>("CurrentUserV
 }) {}
 
 export const NoteLimits = { titleMax: 120, bodyMax: 10_000 } as const
+export const AccountLimits = { nameMax: 100, passwordMin: 12, passwordMax: 128 } as const
+
+const Email = Schema.Trim.check(
+  Schema.isMaxLength(254),
+  Schema.isPattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/),
+)
+
+export const SignInInput = Schema.Struct({
+  email: Email,
+  password: Schema.String.check(
+    Schema.isMinLength(1),
+    Schema.isMaxLength(AccountLimits.passwordMax),
+  ),
+})
+export type SignInInput = typeof SignInInput.Type
+
+export const SignUpInput = Schema.Struct({
+  name: Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(AccountLimits.nameMax)),
+  email: Email,
+  password: Schema.String.check(
+    Schema.isMinLength(AccountLimits.passwordMin),
+    Schema.isMaxLength(AccountLimits.passwordMax),
+  ),
+})
+export type SignUpInput = typeof SignUpInput.Type
 
 const Title = Schema.Trim.check(Schema.isMinLength(1), Schema.isMaxLength(NoteLimits.titleMax))
 const Body = Schema.String.check(Schema.isMaxLength(NoteLimits.bodyMax))

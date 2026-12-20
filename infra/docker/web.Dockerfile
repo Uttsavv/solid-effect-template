@@ -15,7 +15,8 @@ COPY packages packages
 COPY apps/web apps/web
 ARG VITE_APP_NAME=App
 ENV VITE_APP_NAME=${VITE_APP_NAME} NODE_ENV=production
-RUN pnpm --filter @app/web build
+RUN pnpm --filter @app/web build \
+  && find apps/web/dist/client -name '*.map' -delete
 
 FROM node:${NODE_VERSION}-alpine AS runtime
 RUN apk upgrade --no-cache \
@@ -24,8 +25,9 @@ RUN apk upgrade --no-cache \
 ENV NODE_ENV=production PORT=3001 HOST=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/web/dist ./dist
+COPY --from=build --chown=node:node /repo/apps/web/server.mjs ./server.mjs
 USER node
 EXPOSE 3001
 HEALTHCHECK --interval=10s --timeout=3s --retries=5 \
-  CMD wget -qO- http://127.0.0.1:3001/ >/dev/null || exit 1
-CMD ["node", "--enable-source-maps", "dist/server/node.js"]
+  CMD wget -qO- http://127.0.0.1:3001/healthz >/dev/null || exit 1
+CMD ["node", "--enable-source-maps", "server.mjs"]

@@ -1,10 +1,15 @@
 import { Option } from "effect"
 import type { HttpServerRequest } from "effect/http"
 
-export const clientIp = (req: HttpServerRequest.HttpServerRequest, trustProxy: boolean) => {
-  if (trustProxy) {
-    const forwarded = req.headers["x-forwarded-for"]?.split(",")[0]?.trim()
-    if (forwarded) return forwarded
-  }
-  return Option.getOrElse(req.remoteAddress, () => "unknown")
+export const clientIp = (
+  req: HttpServerRequest.HttpServerRequest,
+  proxy: { readonly trustProxy: boolean; readonly trustedProxyHops: number },
+) => {
+  const peer = Option.getOrElse(req.remoteAddress, () => "unknown")
+  if (!proxy.trustProxy) return peer
+  const hops = (req.headers["x-forwarded-for"] ?? "")
+    .split(",")
+    .map((hop) => hop.trim())
+    .filter(Boolean)
+  return hops[hops.length - proxy.trustedProxyHops] ?? hops[0] ?? peer
 }

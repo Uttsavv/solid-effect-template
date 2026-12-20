@@ -29,6 +29,6 @@ export const ObservabilityLive = Layer.unwrap(
         mergeWithExisting: true,
       }),
     ).pipe(Layer.provide(OtlpSerialization.layerJson), Layer.provide(FetchHttpClient.layer))
-    return Layer.mergeAll(logger, level, otlp)
+    return otlp.pipe(Layer.provideMerge(Layer.mergeAll(logger, level)))
   }),
 )

@@ -22,7 +22,7 @@ catalogs:
       specifier: 4.2.1
       version: 4.2.1
     '@playwright/test':
-      specifier: ^1.66.0
+      specifier: 1.66.1
       version: 1.66.1
     '@solidjs/meta':
       specifier: 2.0.0
@@ -40,10 +40,10 @@ catalogs:
       specifier: 4.3.5
       version: 4.3.5
     '@types/node':
-      specifier: ^22.15.0
+      specifier: 22.20.8
       version: 22.20.8
     '@types/pg':
-      specifier: ^8.23.0
+      specifier: 8.23.1
       version: 8.23.1
     '@ui-sdk/core':
       specifier: 0.1.0-beta.26
@@ -52,7 +52,7 @@ catalogs:
       specifier: 0.1.0-beta.26
       version: 0.1.0-beta.26
     autocannon:
-      specifier: ^9.0.0
+      specifier: 9.0.0
       version: 9.0.0
     better-auth:
       specifier: 1.7.31
@@ -67,16 +67,16 @@ catalogs:
       specifier: 4.2.1
       version: 4.2.1
     esbuild:
-      specifier: ^0.25.0
+      specifier: 0.25.12
       version: 0.25.12
     lefthook:
-      specifier: ^2.3.0
+      specifier: 2.3.3
       version: 2.3.3
     oxc-parser:
       specifier: 0.163.0
       version: 0.163.0
     pg:
-      specifier: ^8.23.0
+      specifier: 8.23.1
       version: 8.23.1
     solid-js:
       specifier: 2.0.5
@@ -94,7 +94,7 @@ catalogs:
       specifier: 8.4.4
       version: 8.4.4
     vitest:
-      specifier: ^5.1.0
+      specifier: 5.1.2
       version: 5.1.2
     zod:
       specifier: 4.6.7
