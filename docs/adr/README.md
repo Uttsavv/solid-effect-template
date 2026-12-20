@@ -22,3 +22,4 @@ Template: copy `0000-template.md`.
 | 0012 | [Feature folders](0012-feature-folders.md)                        | Accepted |
 | 0013 | [Feature flags and usage](0013-feature-flags.md)                  | Accepted |
 | 0014 | [Hardening after the first full review](0014-review-hardening.md) | Accepted |
+| 0015 | [Development lab](0015-dev-lab.md)                                | Accepted |

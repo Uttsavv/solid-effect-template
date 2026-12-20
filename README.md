@@ -37,23 +37,24 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 
 ## What's inside
 
-| Area     | Choice                                                    | Where               |
-| -------- | --------------------------------------------------------- | ------------------- |
-| Web      | Solid 2, Vite start mode, SSR, `@solidjs/router`          | `apps/web`          |
-| UI       | ui-sdk components, OKLCH design tokens, Tailwind v4       | `packages/ui`       |
-| API      | Effect 4 `HttpApi`, OpenAPI + Scalar docs                 | `apps/api`          |
-| Contract | Effect Schema, shared by API and web client               | `packages/contract` |
-| Auth     | Better Auth, cookie sessions                              | `apps/api/src/auth` |
-| Data     | Postgres, Drizzle ORM, drizzle-kit migrations             | `apps/api/src/db`   |
-| Logs     | One canonical JSON line per request, OTLP tracing         | ADR 0003            |
-| Security | Nonce CSP, headers, CSRF origin check, rate limits        | ADR 0004            |
-| a11y     | ui-sdk primitives, axe in every e2e page test             | ADR 0010            |
-| i18n     | Typed messages, locale negotiation, `Intl`                | ADR 0011            |
-| Flags    | OpenFeature, SSR-delivered flags, usage tracking          | ADR 0013            |
-| Tests    | Vitest + `@effect/vitest`, Playwright + axe               |                     |
-| Bench    | tinybench micro, autocannon load, bundle budget           | `bench`             |
-| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets, Renovate |                     |
-| CI       | lint, types, tests, e2e, audit, gitleaks, CodeQL, Trivy   | `.github/workflows` |
+| Area     | Choice                                                       | Where               |
+| -------- | ------------------------------------------------------------ | ------------------- |
+| Web      | Solid 2, Vite start mode, SSR, `@solidjs/router`             | `apps/web`          |
+| UI       | ui-sdk components, OKLCH design tokens, Tailwind v4          | `packages/ui`       |
+| API      | Effect 4 `HttpApi`, OpenAPI + Scalar docs                    | `apps/api`          |
+| Contract | Effect Schema, shared by API and web client                  | `packages/contract` |
+| Auth     | Better Auth, cookie sessions                                 | `apps/api/src/auth` |
+| Data     | Postgres, Drizzle ORM, drizzle-kit migrations                | `apps/api/src/db`   |
+| Logs     | One canonical JSON line per request, OTLP tracing            | ADR 0003            |
+| Security | Nonce CSP, headers, CSRF origin check, rate limits           | ADR 0004            |
+| a11y     | ui-sdk primitives, axe in every e2e page test                | ADR 0010            |
+| i18n     | Typed messages, locale negotiation, `Intl`                   | ADR 0011            |
+| Flags    | OpenFeature, SSR-delivered flags, usage tracking             | ADR 0013            |
+| Lab      | Dev-only component and token workbench, axe in both themes   | `apps/lab`          |
+| Tests    | Vitest + `@effect/vitest`, Playwright + axe                  |                     |
+| Bench    | tinybench micro, autocannon load, bundle budget              | `bench`             |
+| Tooling  | pnpm catalog, TS 7, Biome, lefthook, Changesets, Renovate    |                     |
+| CI       | lint, types, tests, e2e, audit, gitleaks, CodeQL, Trivy, lab | `.github/workflows` |
 
 ## Customise
 
@@ -64,6 +65,8 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 - **New feature:** follow the Notes slice end to end (ADR 0009).
 - **Feature flag:** add it to `packages/contract/src/Flags.ts`, gate with `<Feature>` (ADR 0013).
 - **Design system:** `docs/design-system.md` (rebrand in five variables).
+- **Lab:** `pnpm lab` opens http://localhost:5180 with every component and token,
+  a live rebrand panel and a contrast table. Never built for production (ADR 0015).
 - **Decisions:** `docs/adr`. Code has no comments by design (ADR 0002).
 
 ## Benchmarks
