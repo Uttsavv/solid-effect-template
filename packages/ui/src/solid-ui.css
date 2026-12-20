@@ -164,7 +164,7 @@
   }
 
   .cn-sheet-overlay {
-    @apply bg-black/10 supports-backdrop-filter:backdrop-blur-xs;
+    @apply bg-overlay supports-backdrop-filter:backdrop-blur-xs;
   }
 
   .cn-sheet-content {
@@ -193,5 +193,48 @@
 
   .cn-textarea {
     @apply rounded-lg border border-input bg-transparent px-2.5 py-2 text-base transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:bg-input/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-muted/40 dark:disabled:bg-muted/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40;
+  }
+
+  .cn-table-container {
+    @apply relative w-full overflow-x-auto data-sticky-header:overflow-y-auto;
+  }
+
+  .cn-table {
+    @apply w-full caption-bottom border-separate border-spacing-0 text-sm;
+  }
+
+  .cn-table-header {
+    @apply [&_th]:border-b [[data-sticky-header]_&_th]:sticky [[data-sticky-header]_&_th]:top-0 [[data-sticky-header]_&_th]:z-10;
+  }
+
+  .cn-table-body {
+    @apply [&_tr:last-child>*]:border-b-0 [[data-striped]_&>tr:nth-child(even)]:bg-muted/40;
+  }
+
+  .cn-table-footer {
+    @apply bg-muted/50 font-medium [&_td]:border-t;
+  }
+
+  .cn-table-row {
+    @apply transition-colors [&>*]:border-b hover:bg-muted/50 data-[state=selected]:bg-muted;
+  }
+
+  .cn-table-head {
+    @apply h-10 bg-muted px-3 text-start align-middle font-medium whitespace-nowrap text-foreground data-[align=center]:text-center data-[align=end]:text-end [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pe-0 [[data-density=relaxed]_&]:h-12 [tbody_&]:bg-transparent [tbody_&]:font-normal [tfoot_&]:bg-transparent;
+  }
+
+  .cn-table-cell {
+    @apply h-12 px-3 align-middle whitespace-nowrap data-[align=center]:text-center data-[align=end]:text-end data-numeric:tabular-nums [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pe-0 [[data-density=condensed]_&]:h-10 [[data-density=relaxed]_&]:h-14;
+  }
+
+  .cn-table-caption {
+    @apply mt-4 text-sm text-muted-foreground;
+  }
+
+  @media (pointer: coarse) {
+    .cn-table:not([data-density="relaxed"]) .cn-table-head,
+    .cn-table[data-density="condensed"] .cn-table-cell {
+      height: --spacing(11);
+    }
   }
 }

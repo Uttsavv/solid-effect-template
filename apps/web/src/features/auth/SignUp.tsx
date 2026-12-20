@@ -2,9 +2,11 @@ import { AccountLimits, SignUpInput } from "@app/contract"
 import { useI18n } from "../../i18n/index.tsx"
 import { AuthForm } from "./AuthForm.tsx"
 import { signUp } from "./client.ts"
+import { useAuthMessages } from "./messages.ts"
 
 export function SignUp() {
   const { t } = useI18n()
+  const messages = useAuthMessages(t("auth.signUpFailed"))
   const lengths = { min: AccountLimits.passwordMin, max: AccountLimits.passwordMax }
   return (
     <AuthForm
@@ -17,7 +19,7 @@ export function SignUp() {
         email: t("validation.email"),
         password: t("validation.newPassword", lengths),
       }}
-      submit={(input) => signUp(input, t("auth.failed"))}
+      submit={(input) => signUp(input, messages)}
       fields={[
         { name: "name", label: t("auth.name"), autocomplete: "name" },
         { name: "email", label: t("auth.email"), type: "email", autocomplete: "email" },

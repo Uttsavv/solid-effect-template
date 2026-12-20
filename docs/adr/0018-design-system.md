@@ -13,11 +13,13 @@ components are source files in the repo, not a dependency.
 
 ## Decision
 
-- **One place to rebrand.** `packages/ui/src/tokens.css` holds every token,
-  with shadcn's names (`--background`, `--primary`, `--muted`, `--border`,
-  `--ring`, `--radius` and their `-foreground` pairs). `--brand-hue/chroma`
-  and `--neutral-hue/chroma` drive the palette in OKLCH with `light-dark()`;
-  chroma 0 gives shadcn's neutral greys. Tailwind utilities (`bg-background`,
+- **Rebrand in two files.** `packages/ui/src/palette.ts` holds brand and
+  neutral hue and chroma, generated into OKLCH ramps by `pnpm palette`.
+  `tokens.css` maps the ramps to roles with shadcn's names (`--background`,
+  `--primary`, `--muted`, `--border`, `--ring`, `--radius` and their `-foreground` pairs) with `light-dark()`;
+  chroma 0 gives shadcn's neutral greys. Colour and responsive rules are in
+  `docs/design-system.md` and enforced by `pnpm check:colors` and the
+  `responsive.spec.ts` suites. Tailwind utilities (`bg-background`,
   `text-muted-foreground`) and ui-sdk's `--ui-*` variables both map onto the
   tokens, so utilities, solid-ui and ui-sdk components always agree.
 - **Accessible defaults.** The palette is solid-ui's neutral preset (style

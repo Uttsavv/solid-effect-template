@@ -1,56 +1,63 @@
 :root {
-  --brand-hue: 264;
-  --brand-chroma: 0;
-  --neutral-hue: 264;
-  --neutral-chroma: 0;
   --radius: 0.625rem;
   --density: 1;
   --font-sans-stack:
     "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono-stack: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
   --text-base-size: 0.875rem;
+  --touch-target: 2.75rem;
 
   color-scheme: light dark;
 
-  --background: light-dark(oklch(1 0 0), oklch(0.145 var(--neutral-chroma) var(--neutral-hue)));
-  --foreground: light-dark(
-    oklch(0.145 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.985 var(--neutral-chroma) var(--neutral-hue))
+  --background: light-dark(var(--neutral-0), var(--neutral-900));
+  --foreground: light-dark(var(--neutral-900), var(--neutral-50));
+  --card: light-dark(var(--neutral-0), var(--neutral-850));
+  --primary: light-dark(var(--brand-850), var(--brand-200));
+  --primary-foreground: light-dark(var(--neutral-50), var(--neutral-850));
+  --secondary: light-dark(var(--neutral-100), var(--neutral-800));
+  --muted-foreground: light-dark(var(--neutral-500), var(--neutral-300));
+  --destructive: light-dark(var(--danger-500), var(--danger-300));
+  --success: light-dark(var(--success-500), var(--success-300));
+  --border: light-dark(var(--neutral-200), color-mix(in oklab, var(--neutral-0) 10%, transparent));
+  --input: light-dark(var(--neutral-400), var(--neutral-500));
+  --skeleton: color-mix(in oklch, var(--foreground) 9%, transparent);
+  --skeleton-highlight: light-dark(
+    color-mix(in oklab, var(--neutral-0) 70%, transparent),
+    color-mix(in oklab, var(--neutral-0) 8%, transparent)
   );
-  --card: light-dark(oklch(1 0 0), oklch(0.205 var(--neutral-chroma) var(--neutral-hue)));
+  --ring: light-dark(var(--neutral-600), var(--neutral-300));
+  --overlay: color-mix(in oklab, var(--neutral-1000) 10%, transparent);
+
+  --shadow-strength: 1;
+  --shadow-ink: var(--neutral-1000);
+  --shadow-1: color-mix(in oklab, var(--shadow-ink) calc(5% * var(--shadow-strength)), transparent);
+  --shadow-2: color-mix(
+    in oklab,
+    var(--shadow-ink) calc(10% * var(--shadow-strength)),
+    transparent
+  );
+  --shadow-3: color-mix(
+    in oklab,
+    var(--shadow-ink) calc(25% * var(--shadow-strength)),
+    transparent
+  );
+  --elevation-xs: 0 1px 2px 0 var(--shadow-1);
+  --elevation-sm: 0 1px 3px 0 var(--shadow-2), 0 1px 2px -1px var(--shadow-2);
+  --elevation-md: 0 4px 6px -1px var(--shadow-2), 0 2px 4px -2px var(--shadow-2);
+  --elevation-lg: 0 10px 15px -3px var(--shadow-2), 0 4px 6px -4px var(--shadow-2);
+  --elevation-xl: 0 20px 25px -5px var(--shadow-2), 0 8px 10px -6px var(--shadow-2);
+  --elevation-2xl: 0 25px 50px -12px var(--shadow-3);
+}
+
+:root,
+[data-theme] {
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: light-dark(
-    oklch(0.205 var(--brand-chroma) var(--brand-hue)),
-    oklch(0.922 var(--brand-chroma) var(--brand-hue))
-  );
-  --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
-  --secondary: light-dark(
-    oklch(0.97 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.269 var(--neutral-chroma) var(--neutral-hue))
-  );
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: light-dark(
-    oklch(0.52 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.72 var(--neutral-chroma) var(--neutral-hue))
-  );
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
-  --destructive: light-dark(oklch(0.54 0.22 27), oklch(0.7 0.19 22));
-  --success: light-dark(oklch(0.56 0.15 150), oklch(0.75 0.15 150));
-  --border: light-dark(oklch(0.922 var(--neutral-chroma) var(--neutral-hue)), oklch(1 0 0 / 10%));
-  --input: light-dark(
-    oklch(0.62 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.55 var(--neutral-chroma) var(--neutral-hue))
-  );
-  --skeleton: color-mix(in oklch, var(--foreground) 9%, transparent);
-  --skeleton-highlight: light-dark(oklch(1 0 0 / 70%), oklch(1 0 0 / 8%));
-  --ring: light-dark(
-    oklch(0.45 var(--neutral-chroma) var(--neutral-hue)),
-    oklch(0.708 var(--neutral-chroma) var(--neutral-hue))
-  );
 
   --ui-background: var(--background);
   --ui-foreground: var(--foreground);
@@ -70,18 +77,18 @@
   --ui-font-mono: var(--font-mono-stack);
 }
 
-:root[data-theme="light"] {
+[data-theme="light"] {
   color-scheme: light;
 }
 
-:root[data-theme="dark"],
-:root[data-theme="darker"] {
+[data-theme="dark"],
+[data-theme="darker"] {
   color-scheme: dark;
 }
 
-:root[data-theme="darker"] {
-  --background: oklch(0 0 0);
-  --card: oklch(0.15 var(--neutral-chroma) var(--neutral-hue));
-  --secondary: oklch(0.2 var(--neutral-chroma) var(--neutral-hue));
-  --border: oklch(1 0 0 / 12%);
+[data-theme="darker"] {
+  --background: var(--neutral-1000);
+  --card: var(--neutral-900);
+  --secondary: var(--neutral-850);
+  --border: color-mix(in oklab, var(--neutral-0) 12%, transparent);
 }

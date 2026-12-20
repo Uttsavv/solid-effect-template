@@ -29,3 +29,4 @@ Template: copy `0000-template.md`.
 | 0015 | [Development lab](0015-dev-lab.md)                                  | Accepted |
 | 0016 | [Per-domain config, env parity and setup](0016-config-and-setup.md) | Accepted |
 | 0018 | [Design system](0018-design-system.md)                              | Accepted |
+| 0020 | [Forms before hydration and ended sessions](0020-forms-before-hydration-and-session-ends.md) | Accepted |

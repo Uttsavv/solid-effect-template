@@ -12,6 +12,7 @@ export type TextFieldProps = {
   required?: boolean
   autocomplete?: string
   placeholder?: string
+  defaultValue?: string | undefined
   minLength?: number
   maxLength?: number
   multiline?: boolean
@@ -33,6 +34,7 @@ export function TextField(props: TextFieldProps) {
             required={props.required}
             autocomplete={props.autocomplete}
             placeholder={props.placeholder}
+            defaultValue={props.defaultValue ?? ""}
             minlength={props.minLength}
             maxlength={props.maxLength}
             class="h-9"
@@ -42,6 +44,7 @@ export function TextField(props: TextFieldProps) {
         <Textarea
           required={props.required}
           placeholder={props.placeholder}
+          defaultValue={props.defaultValue ?? ""}
           minlength={props.minLength}
           maxlength={props.maxLength}
           rows={4}

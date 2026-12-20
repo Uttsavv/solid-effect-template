@@ -1,30 +1,90 @@
 # Customising the design system
 
-Everything visual comes from one file, `packages/ui/src/tokens.css`. It uses
-shadcn/ui's token names, and Tailwind utilities, solid-ui components and ui-sdk
-components all read it, so a change there reaches every
-button, input, card and page at once, in light and dark.
+Colour comes in two tiers. `packages/ui/src/palette.ts` holds the brand and
+neutral hue and chroma, and `pnpm palette` turns them into OKLCH ramps in
+`packages/ui/src/palette.css`. `packages/ui/src/tokens.css` maps those ramp
+steps to roles with shadcn/ui's names (`--background`, `--primary`, ...).
+Tailwind utilities, solid-ui and ui-sdk components read only the roles, so a
+change reaches every button, input, card and page at once, in Light, Dark and
+Darker.
 
-## 1. Rebrand in five variables
+## 1. Rebrand
 
-```css
-:root {
-  --brand-hue: 155; /* 0–360 on the OKLCH wheel: 262 violet-blue, 155 green, 25 red, 70 amber */
-  --brand-chroma: 0.14; /* colourfulness, 0 (the default, shadcn neutral) to about 0.2 */
-  --neutral-hue: 155; /* tint of greys and surfaces; match the brand for a warm or cool feel */
-  --neutral-chroma: 0.015; /* keep tiny: 0 is pure grey */
-  --radius: 1rem; /* 0 square, 0.625rem default, 1rem pill-like */
-  --density: 1; /* spacing scale for ui-sdk controls: 0.875 compact, 1.125 roomy */
+```ts
+export const palette: PaletteConfig = {
+  neutral: { hue: 155, chroma: 0.015 },
+  brand: { hue: 155, chroma: 0.14 },
+  danger: { hue: 27, chroma: 0.22 },
+  success: { hue: 150, chroma: 0.15 },
 }
 ```
 
-Every colour is written in OKLCH with `light-dark()`, so changing the hue keeps
-lightness, and therefore contrast, the same across brands and in both themes.
+Hue is 0 to 360 on the OKLCH wheel (262 violet-blue, 155 green, 25 red, 70
+amber). Chroma 0 is shadcn's neutral grey; keep the neutral below about 0.02.
+Then run `pnpm palette`. Shape lives in `tokens.css`: `--radius` (0 square,
+0.625rem default, 1rem pill-like), `--density` (0.875 compact, 1.125 roomy) and
+`--shadow-strength` (0 flat, 1 default, 2 deep). Tailwind's `shadow-*`
+utilities read the `--elevation-*` tokens, so one number scales every shadow.
 
-Try values live first: `pnpm lab`, then open **Rebrand**. It applies the knobs
-to every component and copies the block to paste here. The **Colours** page
-shows each token in both themes with the contrast of every pair the components
-draw.
+Try values live first: `pnpm lab` opens on the **Theme builder**. Pick a
+preset or move the knobs (brand and neutral hue and chroma, radius, border
+and shadow strength, font, density) and a sample app (dashboard, data table, settings,
+overlays, empty and error states, sign-in) updates as you go, in Light, Dark
+or Darker. It regenerates the ramps with the same code as `pnpm palette`, and
+**Copy** gives the `palette.ts` config and the CSS for `tokens.css`. The
+**Colour** page measures contrast.
+
+## Colour rules
+
+Each rule is enforced; the check that fails is in brackets.
+
+- Components use role tokens only: no hex, `rgb()`, `oklch()` or other
+  colour functions, no Tailwind palette classes (`bg-red-500`, `text-white`,
+  `bg-black/10`) and no ramp steps (`var(--brand-850)`). Tailwind's default
+  palette is switched off, so those classes do not exist. [`pnpm check:colors`]
+- Roles in `tokens.css` point at ramp steps; they never hold a raw colour, and
+  a step that is not on the ramp is an error. [`pnpm check:colors`]
+- `palette.css` contains only steps a role uses, so every step has a role, and
+  it must match `palette.ts`. [`pnpm check:colors`, `pnpm test:lab`]
+- Ramp steps share one lightness table across hues, so swapping the hue keeps
+  contrast. Out-of-gamut chroma is clamped by culori, never by hand.
+- Each pair components draw reaches WCAG AA (4.5:1 text, 3:1 edges and focus)
+  in Light, Dark and Darker, measured in the browser on the Colour page.
+  [`pnpm test:lab`, axe in `pnpm test:e2e`]. Fix a failing pair by pointing the
+  role at a lighter or darker step, not by changing the hue.
+- One primary (filled) action per view. [`expectAccessible` in web e2e]
+- Colour never carries meaning alone: errors pair `text-destructive` with a
+  message, status with text or an icon, and a link in running text that is
+  coloured differently from the text around it is also underlined.
+  [axe `link-in-text-block`]
+
+To add a role, define `--x` in `tokens.css` pointing at a step, add
+`--color-x: var(--x)` under `@theme inline` in `styles.css`, and run
+`pnpm palette` if it uses a new step. To add a step, add its lightness to
+`lightness` in `palette.ts`.
+
+## Responsive rules
+
+- Mobile first: write the phone layout, then add `sm:` (40rem), `md:` (48rem),
+  `lg:` (64rem) or `xl:` (80rem) where the content needs it. There is no
+  `2xl`. Prefer `flex-wrap`, `grid` with `auto-fit` and container queries
+  (`@container`, `@md:`) over new breakpoints.
+- Style by input, not width: `pointer-coarse:` and `pointer-fine:` for touch
+  versus mouse. Tailwind's `hover:` only applies where the device can hover.
+- Nothing is hover-only. A control revealed with `group-hover:opacity-100` (or
+  `hover:block`, `hover:visible` ...) needs the same reveal for
+  `focus-visible:` or `focus-within:` on the same line, and must stay
+  reachable on touch. [`pnpm check:colors`]
+- Touch targets are at least 44 by 44px on coarse pointers (`--touch-target`).
+  `responsive.css` raises buttons, inputs, tabs, menu items, segmented
+  controls and the labels around checkboxes, radios and switches. Wrap small
+  controls in a `label`. [lab and web `responsive.spec.ts` probe the real hit
+area at phone size]
+- No sideways scrolling at 320px. Wide tables sit in `overflow-x-auto`.
+  [`responsive.spec.ts`]
+- Safe areas: the viewport uses `viewport-fit=cover`, so edge-to-edge chrome
+  pads with `px-safe-4`, `pt-safe-0`, `pb-safe-10` (the larger of the spacing
+  step and `env(safe-area-inset-*)`).
 
 ## 2. Fonts
 
@@ -34,13 +94,13 @@ Set `--font-sans-stack` and `--font-mono-stack`. Self-host the font files under
 
 ## 3. Individual colours
 
-Override any token (`--background`, `--foreground`, `--card`, `--popover`,
-`--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`,
-`--success`, `--border`, `--input`, `--ring`, and their `-foreground` pairs).
-Give both values: `light-dark(<light>, <dark>)`. Keep text on `--primary` at
+Point any role (`--background`, `--foreground`, `--card`, `--primary`,
+`--secondary`, `--muted-foreground`, `--destructive`, `--success`, `--border`,
+`--input`, `--ring`, `--overlay`) at another ramp step. Give both values:
+`light-dark(var(--neutral-0), var(--neutral-900))`. Keep text on `--primary` at
 4.5:1 or more, including the hover tint (solid-ui buttons drop to 80% on
 hover). The e2e suite runs
-axe on every page in both themes and fails on a contrast miss; `pnpm test:lab`
+axe on every page in Light, Dark and Darker and fails on a contrast miss; `pnpm test:lab`
 does the same for every component.
 
 ## 4. Using tokens in markup
@@ -76,7 +136,7 @@ router's `aria-current="page"`, a filled background and a heavier weight.
 
 Auto follows the OS. The toggle offers Light, Dark and Darker (near-black for
 OLED screens), writes `data-theme` on `<html>` and remembers it; a nonce'd boot
-script applies it before paint. Each theme is a `:root[data-theme="x"]` block
+script applies it before paint. Each theme is a `[data-theme="x"]` block
 in `tokens.css`. To add one, add a block and an entry in `themes` in
 `ThemeToggle.tsx`; the `dark:` variant covers `dark` and `darker`. For a
 light-only product set `color-scheme: light` on `:root`.
@@ -126,3 +186,21 @@ list fallback is the reference. `Shimmer` sweeps a highlight across text for a
 pending label such as "Saving…"; its resting colour is `text-muted-foreground`,
 so contrast holds at every frame. Colours come from `--skeleton` and
 `--skeleton-highlight` in `tokens.css`. See ADR 0018.
+
+## 9. Tables
+
+Use `Table` and its parts (`TableHeader`, `TableBody`, `TableFooter`,
+`TableRow`, `TableHead`, `TableCell`, `TableCaption`) from `@app/ui`, copied
+from solid-ui. The component enforces what it can:
+
+- `numeric` on a `TableCell` aligns it to the end in tabular figures; give the
+  matching `TableHead` `align="end"`. Text stays start-aligned.
+- `TableHead` defaults to `scope="col"`; pass `scope="row"` for a cell that
+  names its row.
+- `density`: `condensed` 40px, `regular` 48px (default), `relaxed` 56px rows.
+  On touch screens rows and headers are at least 44px.
+- `striped` for wide tables, `stickyHeader` with a `max-h-*` in
+  `containerClass` for long ones.
+
+Always add a `TableCaption` (use `class="sr-only"` to hide it): axe in
+`pnpm test:lab` checks the lab's Table story in light and dark.
