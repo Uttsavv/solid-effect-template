@@ -13,6 +13,7 @@ cp .env.example .env            # set BETTER_AUTH_SECRET: openssl rand -hex 32
 docker compose -f docker-compose.dev.yml up -d db
 pnpm db:migrate
 pnpm dev                         # web on :5173, api on :3000
+pnpm test:e2e                    # starts both apps if they aren't running
 ```
 
 Open http://localhost:5173, create an account, add a note. API docs are at
@@ -21,12 +22,16 @@ http://localhost:5173/api/docs.
 ## Production-like run
 
 ```sh
-cp .env.example .env   # set POSTGRES_PASSWORD and BETTER_AUTH_SECRET (openssl rand -hex 32)
+cp .env.example .env   # set BETTER_AUTH_SECRET (openssl rand -hex 32),
+                       # POSTGRES_PASSWORD and POSTGRES_APP_PASSWORD
 docker compose up --build
 ```
 
-Caddy serves everything on https://localhost with its local CA (set
-`SITE_ADDRESS` and `PUBLIC_URL` to your domain for a public certificate).
+Caddy serves everything on https://localhost with its local CA. Set
+`SITE_ADDRESS` to your domain for a public certificate; compose derives the
+API's `PUBLIC_URL` from it, so the dev value in `.env` does not apply. The API
+connects as a DML-only role that Postgres creates on first start; migrations
+run as the owner. Health: `/api/health` (liveness), `/api/ready` (database).
 `docker compose --profile observability up` adds Jaeger on 127.0.0.1:16686;
 set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 
@@ -52,6 +57,8 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 
 ## Customise
 
+- **Name:** `pnpm rename my-app --scope my-scope` renames the package, the
+  compose projects and (optionally) the `@app/*` scope. Run `pnpm install` after.
 - **Brand:** edit the first block of `packages/ui/src/tokens.css`.
 - **SPA instead of SSR:** set `ssr: false` in `apps/web/vite.config.ts`.
 - **New feature:** follow the Notes slice end to end (ADR 0009).
@@ -63,6 +70,6 @@ set `OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318`.
 
 ```sh
 pnpm bench          # schema encode/decode micro benchmarks
-pnpm bench:size     # client bundle gzip budget (fails CI when exceeded)
-pnpm bench:load     # autocannon against a running stack; raise RATE_LIMIT_MAX first
+pnpm bench:size     # entry-chunk and total gzip budgets (fail CI when exceeded)
+pnpm bench:load     # autocannon, including signed-in /notes; raise RATE_LIMIT_MAX first
 ```

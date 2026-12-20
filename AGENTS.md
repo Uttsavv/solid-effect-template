@@ -14,7 +14,8 @@ pnpm monorepo: Solid 2 SSR web app, Effect 4 API, shared HTTP contract.
 ## Commands
 
 `pnpm dev` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` · `pnpm lint` ·
-`pnpm check:comments` · `pnpm db:generate` · `pnpm db:migrate` · `pnpm changeset`
+`pnpm check:comments` · `pnpm check:boundaries` · `pnpm db:generate` · `pnpm db:migrate` ·
+`pnpm db:check` · `pnpm changeset` · `pnpm rename`
 
 ## Rules
 
@@ -27,7 +28,9 @@ pnpm monorepo: Solid 2 SSR web app, Effect 4 API, shared HTTP contract.
 
 ## Read before writing code
 
-- Effect: `node_modules/effect/AGENTS.md` and `node_modules/effect/ai-docs/` (matches the installed version). Optional skills: `npx skills add Effect-TS/skills`.
-- Solid 2 is not Solid 1 or React: `node_modules/solid-js/CHEATSHEET.md`.
-- ui-sdk: `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`, then `node_modules/@ui-sdk/solid/docs/llms.txt`.
-- Router: `node_modules/@solidjs/router/README.md`. Vite plugin: `node_modules/@solidjs/vite-plugin/README.md`.
+pnpm does not hoist these to the root, so the paths start in the app that uses them.
+
+- Effect: `apps/api/node_modules/effect/AGENTS.md` and `apps/api/node_modules/effect/ai-docs/` (matches the installed version). Optional skills: `npx skills add Effect-TS/skills`.
+- Solid 2 is not Solid 1 or React: `apps/web/node_modules/solid-js/CHEATSHEET.md`.
+- ui-sdk: `apps/web/node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`, then `apps/web/node_modules/@ui-sdk/solid/docs/llms.txt`.
+- Router: `apps/web/node_modules/@solidjs/router/README.md`. Vite plugin: `apps/web/node_modules/@solidjs/vite-plugin/README.md`.

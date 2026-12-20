@@ -42,13 +42,13 @@ export function ThemeToggle(props: { labels?: ThemeToggleLabels }) {
       onValueChange={(value) => choose((value ?? "system") as Theme)}
     >
       <SegmentedControlItem value="system" class="min-h-8 min-w-12">
-        Auto
+        {labels().system}
       </SegmentedControlItem>
       <SegmentedControlItem value="light" class="min-h-8 min-w-12">
-        Light
+        {labels().light}
       </SegmentedControlItem>
       <SegmentedControlItem value="dark" class="min-h-8 min-w-12">
-        Dark
+        {labels().dark}
       </SegmentedControlItem>
     </SegmentedControl>
   )

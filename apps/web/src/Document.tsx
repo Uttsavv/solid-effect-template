@@ -1,3 +1,4 @@
+import { env } from "virtual:solid-env/client"
 import { themeBootScript } from "@app/ui"
 import { getRequestEvent, HydrationScript, type JSX } from "@solidjs/web"
 import { defaultLocale, directionOf, type Locale } from "./i18n/config.ts"
@@ -17,7 +18,7 @@ export default function Document(props: { children?: JSX.Element }) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <title>App</title>
+        <title>{env.VITE_APP_NAME}</title>
         <script nonce={nonce} innerHTML={themeBootScript} />
         <HydrationScript {...(nonce ? { nonce } : {})} />
       </head>

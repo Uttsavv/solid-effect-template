@@ -1,5 +1,6 @@
 import { Authenticated, CurrentUser, Unauthenticated } from "@app/contract"
 import { Effect, Layer } from "effect"
+import { HttpServerResponse } from "effect/http"
 import { Viewer } from "../auth/Viewer.ts"
 import { CanonicalLog } from "./CanonicalLog.ts"
 
@@ -9,10 +10,11 @@ export const AuthenticatedLive = Layer.effect(
     const viewer = yield* Viewer
     return Authenticated.of((httpEffect) =>
       Effect.gen(function* () {
-        const user = yield* viewer.current
+        const { user, refreshed } = yield* viewer.session
         if (!user) return yield* new Unauthenticated({ message: "Sign in required" })
         yield* CanonicalLog.annotate({ user_id: user.id })
-        return yield* Effect.provideService(httpEffect, CurrentUser, user)
+        const response = yield* Effect.provideService(httpEffect, CurrentUser, user)
+        return HttpServerResponse.mergeCookies(response, refreshed)
       }),
     )
   }),

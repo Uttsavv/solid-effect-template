@@ -8,14 +8,15 @@ import { Database } from "./db/Database.ts"
 import { FeatureFlags } from "./flags/FeatureFlags.ts"
 import { AuthenticatedLive } from "./http/Authenticated.ts"
 import { AuthRoutes } from "./http/AuthRoutes.ts"
-import { CanonicalLogMiddleware } from "./http/CanonicalLog.ts"
-import { FeaturesLive, MeLive, NotesLive, SystemLive } from "./http/Handlers.ts"
-import { NotFoundRoute, OriginCheck, RateLimit, SecurityHeaders } from "./http/Security.ts"
+import { CspReportRoute } from "./http/CspReport.ts"
+import { EdgeGuardLive, EdgeMiddleware, NotFoundRoute, RateLimiterLive } from "./http/Edge.ts"
+import { FeaturesLive, MeLive, SystemLive } from "./http/Handlers.ts"
 import { Notes } from "./notes/Notes.ts"
+import { NotesLive } from "./notes/NotesHttp.ts"
 
 export const ApiRoutes = HttpApiBuilder.layer(Api).pipe(
   Layer.provide([SystemLive, MeLive, NotesLive, FeaturesLive]),
-  Layer.provide(AuthenticatedLive),
+  Layer.provide([AuthenticatedLive, EdgeGuardLive]),
 )
 
 export const DocsRoute = Layer.unwrap(
@@ -24,17 +25,17 @@ export const DocsRoute = Layer.unwrap(
   ),
 )
 
-export const Middleware = Layer.mergeAll(
-  CanonicalLogMiddleware,
-  SecurityHeaders,
-  RateLimit,
-  OriginCheck,
+export const AppRoutes = Layer.mergeAll(
+  ApiRoutes,
+  AuthRoutes,
+  CspReportRoute,
+  DocsRoute,
+  NotFoundRoute,
+  EdgeMiddleware,
 )
 
 export const Services = Layer.mergeAll(
   Notes.layer,
   FeatureFlags.layer,
   Viewer.layer.pipe(Layer.provideMerge(Auth.layer)),
-).pipe(Layer.provideMerge(Database.layer), Layer.provideMerge(AppConfig.layer))
-
-export const AppRoutes = Layer.mergeAll(ApiRoutes, AuthRoutes, DocsRoute, NotFoundRoute, Middleware)
+).pipe(Layer.provideMerge(Database.layer), Layer.provideMerge(RateLimiterLive))
