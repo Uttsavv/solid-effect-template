@@ -16,7 +16,13 @@ const MIN = 44
 const smallTargets = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready)
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getTiming().iterations === Number.POSITIVE_INFINITY,
+      ),
   )
   return page.evaluate((min) => {
     const selector = [
