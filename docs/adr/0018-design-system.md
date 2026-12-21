@@ -36,8 +36,10 @@ components are source files in the repo, not a dependency.
   applies the stored choice before paint.
 - **Cascade.** ui-sdk's behaviour layer, then `tokens.css` unlayered so brand
   values beat ui-sdk's `:root` defaults, Tailwind, ui-sdk's `web.css` in
-  `layer(components)`, then `solid-ui.css` unlayered. A utility class still
-  wins over component styles. `e2e/design-system.spec.ts` guards this.
+  `layer(components)`, then `solid-ui.css` in the same layer after it, so
+  solid-ui beats ui-sdk's defaults and a utility class passed to a component
+  (`<Button class="h-12">`) beats both, as `className` does in shadcn/ui.
+  `e2e/design-system.spec.ts` and the lab's utility override test guard this.
 - **Links.** No underline by default. Nav links mark the current page with
   `aria-current="page"`, a filled background and a heavier weight, so colour
   is never the only cue.

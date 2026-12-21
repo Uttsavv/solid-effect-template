@@ -203,7 +203,7 @@ export function NotesBoard() {
         </Button>
       </div>
 
-      <Card class="shadow-xs">
+      <Card>
         <CardContent>
           <form
             method="post"

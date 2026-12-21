@@ -98,7 +98,7 @@ Point any role (`--background`, `--foreground`, `--card`, `--primary`,
 `--secondary`, `--muted-foreground`, `--destructive`, `--success`, `--border`,
 `--input`, `--ring`, `--overlay`) at another ramp step. Give both values:
 `light-dark(var(--neutral-0), var(--neutral-900))`. Keep text on `--primary` at
-4.5:1 or more, including the hover tint (solid-ui buttons drop to 80% on
+4.5:1 or more, including the hover tint (solid-ui buttons drop to 90% on
 hover). The e2e suite runs
 axe on every page in Light, Dark and Darker and fails on a contrast miss; `pnpm test:lab`
 does the same for every component.
@@ -146,8 +146,9 @@ light-only product set `color-scheme: light` on `:root`.
 `styles.css` imports, in order: ui-sdk's `layer.css` (behaviour CSS in the
 lowest `ui-sdk` layer), `tokens.css` (unlayered, so token values always win),
 Tailwind, ui-sdk's `web.css` inside `layer(components)` so Tailwind's
-reset sits below it and utilities above it, then `solid-ui.css` unlayered so
-solid-ui's rules win over ui-sdk's defaults. Don't move `tokens.css` into a
+reset sits below it and utilities above it, then `solid-ui.css` in the same
+layer after it, so solid-ui's rules win over ui-sdk's defaults and a utility
+class on a component still wins over both. Don't move `tokens.css` into a
 layer: ui-sdk's own defaults (black primary, square corners) would then
 override the brand. `e2e/design-system.spec.ts` guards this.
 

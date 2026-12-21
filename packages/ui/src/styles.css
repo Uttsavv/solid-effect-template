@@ -4,7 +4,7 @@
 @import "./tokens.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
-@import "./solid-ui.css";
+@import "./solid-ui.css" layer(components);
 @import "./motion.css";
 @import "./responsive.css";
 

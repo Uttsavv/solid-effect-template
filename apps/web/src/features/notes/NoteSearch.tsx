@@ -16,7 +16,7 @@ export function NoteSearch(props: { readonly onSearch: (query: string) => void }
       <search>
         <Field name="q" class="cn-field flex flex-col">
           <FieldLabel class="cn-label cn-field-label">{t("notes.search")}</FieldLabel>
-          <Input type="search" autocomplete="off" class="h-9" onInput={onInput} />
+          <Input type="search" autocomplete="off" onInput={onInput} />
         </Field>
       </search>
     </TrackFeature>

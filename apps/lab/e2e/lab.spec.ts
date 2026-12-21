@@ -65,6 +65,15 @@ test("the shadow strength knob deepens every shadow", async ({ page }) => {
   await expect.poll(() => dialog.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(before)
 })
 
+test("a utility class on a component beats its vega styles", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "no-preference" })
+  await page.goto("/#/theme-builder")
+  const search = page.getByRole("main").getByRole("searchbox", { name: "Search notes" })
+  await expect(search).toHaveCSS("height", "32px")
+  const button = page.getByRole("main").getByRole("button", { name: "New note" })
+  await expect(button).toHaveCSS("transition-property", /scale/)
+})
+
 test("the showcase previews each theme", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto("/#/theme-builder")
