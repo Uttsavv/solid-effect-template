@@ -98,7 +98,7 @@ Point any role (`--background`, `--foreground`, `--card`, `--primary`,
 `--secondary`, `--muted-foreground`, `--destructive`, `--success`, `--border`,
 `--input`, `--ring`, `--overlay`) at another ramp step. Give both values:
 `light-dark(var(--neutral-0), var(--neutral-900))`. Keep text on `--primary` at
-4.5:1 or more, including the hover tint (solid-ui buttons drop to 90% on
+4.5:1 or more, including the hover tint (solid-ui buttons drop to 80% on
 hover). The e2e suite runs
 axe on every page in Light, Dark and Darker and fails on a contrast miss; `pnpm test:lab`
 does the same for every component.
@@ -198,7 +198,8 @@ from solid-ui. The component enforces what it can:
   matching `TableHead` `align="end"`. Text stays start-aligned.
 - `TableHead` defaults to `scope="col"`; pass `scope="row"` for a cell that
   names its row.
-- `density`: `condensed` 40px, `regular` 48px (default), `relaxed` 56px rows.
+- `density`: `condensed` (about 28px rows), `regular` (solid-ui's 36px, default) or
+  `relaxed` (about 48px). On touch screens rows are at least 44px.
   On touch screens rows and headers are at least 44px.
 - `striped` for wide tables, `stickyHeader` with a `max-h-*` in
   `containerClass` for long ones.

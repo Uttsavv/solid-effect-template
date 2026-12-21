@@ -22,9 +22,12 @@ components are source files in the repo, not a dependency.
   `responsive.spec.ts` suites. Tailwind utilities (`bg-background`,
   `text-muted-foreground`) and ui-sdk's `--ui-*` variables both map onto the
   tokens, so utilities, solid-ui and ui-sdk components always agree.
-- **Accessible defaults.** The palette is solid-ui's neutral preset (style
-  vega), except `--input` is darker so input edges reach 3:1 and
-  `--destructive` is darker in light mode so text on it reaches 4.5:1.
+- **Accessible defaults.** Components use solid-ui's vega rules unchanged,
+  apart from the press scale (see Motion) and the table's density options.
+  The palette is solid-ui's neutral preset, except where a pair would miss
+  WCAG AA: `--input` is darker so input edges reach 3:1, and `--destructive`
+  is darker in light mode and lighter in dark mode so red text on the soft
+  destructive button reaches 4.5:1.
 - **Components.** solid-ui components live in `packages/ui/src/components`
   with their vega rules in `solid-ui.css`, scoped under `.style-vega` on
   `<body>`. `TextField` keeps ui-sdk's `Field` for label, description and
