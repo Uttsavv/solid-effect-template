@@ -63,7 +63,7 @@ export function AuthForm<F extends Fields>(props: {
 
   return (
     <section class="mx-auto flex w-full max-w-sm flex-col gap-4 pt-2 sm:pt-8">
-      <Card class="shadow-xs">
+      <Card>
         <CardHeader>
           <CardTitle>
             <h1 class="text-xl font-semibold tracking-tight">{props.title}</h1>

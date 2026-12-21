@@ -37,7 +37,6 @@ export function TextField(props: TextFieldProps) {
             defaultValue={props.defaultValue ?? ""}
             minlength={props.minLength}
             maxlength={props.maxLength}
-            class="h-9"
           />
         }
       >

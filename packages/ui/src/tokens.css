@@ -16,8 +16,7 @@
   --primary-foreground: light-dark(var(--neutral-50), var(--neutral-850));
   --secondary: light-dark(var(--neutral-100), var(--neutral-700));
   --muted-foreground: light-dark(var(--neutral-500), var(--neutral-300));
-  --destructive: light-dark(var(--danger-500), var(--danger-300));
-  --destructive-foreground: light-dark(var(--neutral-0), var(--neutral-850));
+  --destructive: light-dark(var(--danger-500), var(--danger-250));
   --success: light-dark(var(--success-500), var(--success-300));
   --border: light-dark(var(--neutral-200), color-mix(in oklab, var(--neutral-0) 10%, transparent));
   --input: light-dark(var(--neutral-400), var(--neutral-400));

@@ -4,7 +4,7 @@
 @import "./tokens.css";
 @import "tailwindcss";
 @import "@ui-sdk/core/web.css" layer(components);
-@import "./solid-ui.css";
+@import "./solid-ui.css" layer(components);
 @import "./motion.css";
 @import "./responsive.css";
 
@@ -57,7 +57,6 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
   --color-border: var(--border);
   --color-input: var(--input);

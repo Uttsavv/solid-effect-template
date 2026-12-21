@@ -1,4 +1,4 @@
-import { buttonVariants, cn } from "@app/ui"
+import { buttonVariants } from "@app/ui"
 import { createMemo, Show } from "solid-js"
 import { getSignedInUser } from "../features/auth/index.ts"
 import { useI18n } from "../i18n/index.tsx"
@@ -37,10 +37,10 @@ export default function Home() {
         when={user()}
         fallback={
           <div class="flex flex-wrap gap-3">
-            <a href="/signup" class={cn(buttonVariants({ size: "lg" }), "px-4")}>
+            <a href="/signup" class={buttonVariants({ size: "lg" })}>
               {t("home.signUp")}
             </a>
-            <a href="/login" class={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-4")}>
+            <a href="/login" class={buttonVariants({ variant: "outline", size: "lg" })}>
               {t("home.signIn")}
             </a>
           </div>
@@ -51,7 +51,7 @@ export default function Home() {
             <p class="text-sm text-muted-foreground">
               {t("home.signedIn", { name: signedIn().name })}
             </p>
-            <a href="/notes" class={cn(buttonVariants({ size: "lg" }), "px-4")}>
+            <a href="/notes" class={buttonVariants({ size: "lg" })}>
               {t("home.openNotes")}
             </a>
           </div>

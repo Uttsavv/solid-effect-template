@@ -146,8 +146,9 @@ light-only product set `color-scheme: light` on `:root`.
 `styles.css` imports, in order: ui-sdk's `layer.css` (behaviour CSS in the
 lowest `ui-sdk` layer), `tokens.css` (unlayered, so token values always win),
 Tailwind, ui-sdk's `web.css` inside `layer(components)` so Tailwind's
-reset sits below it and utilities above it, then `solid-ui.css` unlayered so
-solid-ui's rules win over ui-sdk's defaults. Don't move `tokens.css` into a
+reset sits below it and utilities above it, then `solid-ui.css` in the same
+layer after it, so solid-ui's rules win over ui-sdk's defaults and a utility
+class on a component still wins over both. Don't move `tokens.css` into a
 layer: ui-sdk's own defaults (black primary, square corners) would then
 override the brand. `e2e/design-system.spec.ts` guards this.
 
@@ -197,7 +198,8 @@ from solid-ui. The component enforces what it can:
   matching `TableHead` `align="end"`. Text stays start-aligned.
 - `TableHead` defaults to `scope="col"`; pass `scope="row"` for a cell that
   names its row.
-- `density`: `condensed` 40px, `regular` 48px (default), `relaxed` 56px rows.
+- `density`: `condensed` (about 28px rows), `regular` (solid-ui's 36px, default) or
+  `relaxed` (about 48px). On touch screens rows are at least 44px.
   On touch screens rows and headers are at least 44px.
 - `striped` for wide tables, `stickyHeader` with a `max-h-*` in
   `containerClass` for long ones.
