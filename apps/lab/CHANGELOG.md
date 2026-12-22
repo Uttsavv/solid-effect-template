@@ -1,5 +1,16 @@
 # @app/lab
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [7f39056]
+- Updated dependencies [0395e01]
+- Updated dependencies [1461a26]
+- Updated dependencies [632e6e5]
+- Updated dependencies [632e6e5]
+  - @app/ui@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

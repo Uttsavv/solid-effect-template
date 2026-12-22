@@ -1,5 +1,18 @@
 # @app/ui
 
+## 0.2.0
+
+### Minor Changes
+
+- 1461a26: Match shadcn/ui's default look (h-9 controls, rounded-md, soft shadows, solid destructive buttons) and make Dark a charcoal theme distinct from the true-black Darker theme.
+- 632e6e5: Components now use solid-ui's vega styles as shipped: the soft red destructive button, ring-edged cards, compact button padding, roomier form fields and the plain table. Colours only differ where WCAG AA needs them to.
+
+### Patch Changes
+
+- 7f39056: Ghost and link buttons, such as a note's Edit and Delete, no longer show a filled background in the dark themes.
+- 0395e01: Editing a note no longer loses text when you open another note, or press Escape, while the first one is still saving. `TextField` accepts `readOnly`.
+- 632e6e5: Classes passed to `Button`, `Card`, `Input` and the other `@app/ui` components now override their built-in styles, as `className` does in shadcn/ui. Card titles are 16px again, disabled inputs use a light fill instead of a heavy grey, and the button press animation is smooth.
+
 ## 0.1.0
 
 ### Minor Changes
