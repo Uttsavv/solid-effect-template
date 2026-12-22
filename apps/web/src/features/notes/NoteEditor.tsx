@@ -7,12 +7,12 @@ import type { NoteView } from "./queries.ts"
 
 export function NoteEditor(props: {
   readonly note: NoteView
+  readonly busy: boolean
   readonly onSave: (changes: CreateNote) => Promise<void>
   readonly onCancel: () => void
 }) {
   const { t } = useI18n()
   const [errors, setErrors] = createSignal<FieldErrors>({})
-  const [busy, setBusy] = createSignal(false)
   let form: HTMLFormElement | undefined
 
   onSettled(() => {
@@ -22,7 +22,7 @@ export function NoteEditor(props: {
 
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
-    if (busy() || !form) return
+    if (props.busy || !form) return
     const parsed = parseForm(CreateNote, form, {
       title: t("validation.noteTitle", { max: NoteLimits.titleMax }),
       body: t("validation.noteBody", { max: NoteLimits.bodyMax }),
@@ -32,14 +32,13 @@ export function NoteEditor(props: {
       return focusFirstError(form, parsed.errors)
     }
     setErrors({})
-    setBusy(true)
-    await props.onSave(parsed.data).finally(() => setBusy(false))
+    await props.onSave(parsed.data)
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.preventDefault()
-      props.onCancel()
+      if (!props.busy) props.onCancel()
     }
   }
 
@@ -51,7 +50,7 @@ export function NoteEditor(props: {
       method="post"
       class="flex w-full flex-col gap-4"
       aria-label={t("notes.editing")}
-      aria-busy={busy() ? "true" : "false"}
+      aria-busy={props.busy ? "true" : "false"}
       onSubmit={onSubmit}
       onKeyDown={onKeyDown}
       novalidate
@@ -62,6 +61,7 @@ export function NoteEditor(props: {
         defaultValue={props.note.title}
         error={errors().title}
         maxLength={NoteLimits.titleMax}
+        readOnly={props.busy}
         required
       />
       <TextField
@@ -70,13 +70,20 @@ export function NoteEditor(props: {
         defaultValue={props.note.body}
         error={errors().body}
         maxLength={NoteLimits.bodyMax}
+        readOnly={props.busy}
         multiline
       />
       <div class="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => props.onCancel()}>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={props.busy}
+          focusableWhenDisabled
+          onClick={() => props.onCancel()}
+        >
           {t("app.cancel")}
         </Button>
-        <Button type="submit" variant="secondary" disabled={busy()} focusableWhenDisabled>
+        <Button type="submit" variant="secondary" disabled={props.busy} focusableWhenDisabled>
           {t("app.save")}
         </Button>
       </div>
