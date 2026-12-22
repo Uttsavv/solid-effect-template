@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Page, type Route, test } from "@playwright/test"
 import { expectAccessible } from "./a11y.ts"
 
 test("sign up, add notes, delete one, keep focus and announce changes", async ({ page }) => {
@@ -214,4 +214,63 @@ test("a note that fails to save comes back into the form", async ({ page }) => {
   await expect(page.getByLabel("Title")).toHaveValue("Unsent")
   await expect(page.getByLabel("Body")).toHaveValue("keep me")
   await expect(page.getByRole("heading", { level: 3, name: "Unsent" })).toHaveCount(0)
+})
+
+const editWhileSaving = async (page: Page, finish: (route: Route) => Promise<void>) => {
+  for (const title of ["Alpha", "Beta"]) {
+    await page.getByLabel("Title").fill(title)
+    await page.getByRole("button", { name: "Add note" }).click()
+    await expect(page.getByRole("button", { name: `Edit ${title}` })).toBeVisible()
+  }
+  let release = () => {}
+  const held = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route("**/api/notes/*", async (route) => {
+    await held
+    await finish(route)
+  })
+
+  await page.getByRole("button", { name: "Edit Alpha" }).click()
+  const editor = page.getByRole("form", { name: "Edit note" })
+  await editor.getByLabel("Title").fill("Alpha rewritten")
+  const sent = page.waitForRequest("**/api/notes/*")
+  await editor.getByRole("button", { name: "Save" }).click()
+  await sent
+
+  await page.getByRole("button", { name: "Edit Beta" }).click({ force: true })
+  await expect(editor.getByLabel("Title")).toHaveValue("Alpha rewritten")
+  await editor.getByLabel("Title").press("Escape")
+  await expect(editor.getByLabel("Title")).toHaveValue("Alpha rewritten")
+  await expect(editor).toHaveAttribute("aria-busy", "true")
+  await expect(editor.getByLabel("Title")).not.toBeEditable()
+  await expect(page.getByRole("button", { name: "Edit Beta" })).toBeDisabled()
+  return { editor, release }
+}
+
+test("a note being saved keeps its editor until the save finishes", async ({ page }) => {
+  await signUp(page, "Patient")
+  const { editor, release } = await editWhileSaving(page, (route) => route.continue())
+  release()
+
+  await expect(editor).toBeHidden()
+  await expect(page.getByRole("heading", { level: 3, name: "Alpha rewritten" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Edit Alpha rewritten" })).toBeFocused()
+
+  await page.getByRole("button", { name: "Edit Beta" }).click()
+  await expect(editor.getByLabel("Title")).toHaveValue("Beta")
+  await expect(editor.getByLabel("Title")).toBeEditable()
+})
+
+test("an edit that fails to save stays in its editor", async ({ page }) => {
+  await signUp(page, "Unlucky")
+  const { editor, release } = await editWhileSaving(page, (route) => route.abort())
+  release()
+
+  await expect(page.getByRole("alert")).toHaveText(
+    "Couldn't save your changes. Your text is still in the form.",
+  )
+  await expect(editor.getByLabel("Title")).toHaveValue("Alpha rewritten")
+  await expect(editor.getByLabel("Title")).toBeEditable()
+  await expect(editor.getByRole("button", { name: "Save" })).toBeEnabled()
 })

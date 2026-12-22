@@ -78,6 +78,7 @@ export function NotesBoard() {
   const me = createMemo(() => getCurrentUser())
   const [notes, setNotes] = createOptimisticStore<NoteView[]>(() => getNotes(), [])
   const [saving, setSaving] = createOptimistic(false)
+  const [updating, setUpdating] = createOptimistic(false)
   const [errors, setErrors] = createSignal<FieldErrors>({})
   const [failure, setFailure] = createSignal<string>()
   const [status, setStatus] = createSignal("")
@@ -108,6 +109,7 @@ export function NotesBoard() {
   })
 
   const updateNote = action(function* (id: NoteId, input: CreateNote) {
+    setUpdating(true)
     setNotes((draft) => {
       const note = draft.find((entry) => entry.id === id)
       if (note) Object.assign(note, input)
@@ -299,6 +301,7 @@ export function NotesBoard() {
                     fallback={
                       <NoteEditor
                         note={note}
+                        busy={updating()}
                         onSave={(input) => onSave(note.id as NoteId, input)}
                         onCancel={() => closeEditor(note.id as NoteId)}
                       />
@@ -321,6 +324,8 @@ export function NotesBoard() {
                           variant="ghost"
                           size="sm"
                           data-edit={note.id}
+                          disabled={updating()}
+                          focusableWhenDisabled
                           aria-label={t("notes.edit", { title: note.title })}
                           onClick={() => isSaved(note.id) && setEditing(note.id)}
                         >

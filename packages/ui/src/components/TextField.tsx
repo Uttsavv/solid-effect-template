@@ -16,6 +16,7 @@ export type TextFieldProps = {
   minLength?: number
   maxLength?: number
   multiline?: boolean
+  readOnly?: boolean
 }
 
 export function TextField(props: TextFieldProps) {
@@ -37,6 +38,7 @@ export function TextField(props: TextFieldProps) {
             defaultValue={props.defaultValue ?? ""}
             minlength={props.minLength}
             maxlength={props.maxLength}
+            readonly={props.readOnly}
           />
         }
       >
@@ -46,6 +48,7 @@ export function TextField(props: TextFieldProps) {
           defaultValue={props.defaultValue ?? ""}
           minlength={props.minLength}
           maxlength={props.maxLength}
+          readonly={props.readOnly}
           rows={4}
           class="cn-textarea flex min-h-16 w-full outline-none placeholder:text-muted-foreground"
         />
