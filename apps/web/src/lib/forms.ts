@@ -14,7 +14,7 @@ export const parseForm = <F extends Fields>(
   const errors: FieldErrors = {}
   for (const [name, field] of Object.entries(schema.fields)) {
     const value = raw.get(name)
-    const decoded = Schema.decodeUnknownOption(field)(typeof value === "string" ? value : "")
+    const decoded = Schema.decodeOption(field)(typeof value === "string" ? value : "")
     if (Option.isSome(decoded)) data[name] = decoded.value
     else errors[name] = messages[name as keyof F]
   }

@@ -7,6 +7,7 @@ import { Viewer } from "../src/auth/Viewer.ts"
 import { Database, DatabaseError } from "../src/db/Database.ts"
 import { FeatureFlags } from "../src/flags/FeatureFlags.ts"
 import { clientIp } from "../src/http/ClientIp.ts"
+import { CspReportRoute } from "../src/http/CspReport.ts"
 import { EdgeGuardLive, EdgeMiddleware, NotFoundRoute, RateLimiterLive } from "../src/http/Edge.ts"
 import { FeaturesLive, MeLive, SystemLive } from "../src/http/Handlers.ts"
 import { Notes } from "../src/notes/Notes.ts"
@@ -48,7 +49,7 @@ const makeApp = (options: { rateLimit?: number; databaseUp?: boolean } = {}) => 
     "/api/crash",
     Effect.die(new Error("Failed query: select * from note\nparams: secret@example.com,hunter2")),
   )
-  const app = Layer.mergeAll(api, crash, NotFoundRoute, EdgeMiddleware).pipe(
+  const app = Layer.mergeAll(api, crash, CspReportRoute, NotFoundRoute, EdgeMiddleware).pipe(
     Layer.provide(RateLimiterLive),
     Layer.provide(database),
     Layer.provide(
@@ -138,6 +139,39 @@ describe("edge middleware", () => {
     expect(String(lastLine().error)).toContain("Failed query: select * from note")
     expect(JSON.stringify(line)).not.toContain("secret@example.com")
     expect(JSON.stringify(line)).not.toContain("hunter2")
+  })
+
+  it.each([
+    ["not JSON", "{"],
+    ["a null legacy report", JSON.stringify({ "csp-report": null })],
+    ["a null report body", JSON.stringify([{ type: "csp-violation", body: null }])],
+  ])("drops a CSP report that is %s", async (_, body) => {
+    const before = lines.length
+    const res = await request("/api/csp-report", { method: "POST", headers: trusted, body })
+    expect(res.status).toBe(204)
+    expect(lines.slice(before).map((line) => line.level)).toEqual(["Info"])
+  })
+
+  it("logs the CSP reports it can read next to ones it cannot", async () => {
+    const before = lines.length
+    const report = {
+      documentURL: "https://app.example.com/",
+      effectiveDirective: "img-src",
+      blockedURL: "https://evil.example/x.png",
+    }
+    const res = await request("/api/csp-report", {
+      method: "POST",
+      headers: trusted,
+      body: JSON.stringify([{ body: null }, { type: "csp-violation", body: report }]),
+    })
+    expect(res.status).toBe(204)
+    expect(lines[before]?.annotations.csp_reports).toEqual([
+      {
+        document: "https://app.example.com/",
+        directive: "img-src",
+        blocked: "https://evil.example/x.png",
+      },
+    ])
   })
 
   it("keeps a valid incoming request id", async () => {

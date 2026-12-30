@@ -1,5 +1,5 @@
 import { TooManyRequests } from "@app/contract"
-import { Data, Effect, Option } from "effect"
+import { Data, Effect, Option, Schema } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { RateLimiter } from "effect/persistence"
 import { Auth } from "../auth/Auth.ts"
@@ -16,15 +16,15 @@ const SIGN_IN_LIMITS = [
   { scope: "account", limit: 100, window: "1 hour" },
 ] as const
 
-const emailOf = (body: ArrayBuffer) => {
-  try {
-    const parsed: unknown = JSON.parse(new TextDecoder().decode(body))
-    const email = (parsed as { email?: unknown } | null)?.email
-    return typeof email === "string" ? email.trim().toLowerCase() : undefined
-  } catch {
-    return undefined
-  }
-}
+const decodeSignIn = Schema.decodeUnknownOption(
+  Schema.fromJsonString(Schema.Struct({ email: Schema.String })),
+)
+
+const emailOf = (body: ArrayBuffer) =>
+  Option.match(decodeSignIn(new TextDecoder().decode(body)), {
+    onNone: () => undefined,
+    onSome: ({ email }) => email.trim().toLowerCase(),
+  })
 
 export const AuthRoutes = HttpRouter.use((router) =>
   Effect.gen(function* () {
@@ -42,20 +42,23 @@ export const AuthRoutes = HttpRouter.use((router) =>
           const email = emailOf(body)
           if (email) {
             const ip = clientIp(req, config)
-            const exceeded = yield* Effect.forEach(SIGN_IN_LIMITS, ({ scope, limit, window }) =>
-              limiter
-                .consume({
-                  limit,
-                  window,
-                  key: scope === "client" ? `sign-in:${email}:${ip}` : `sign-in:${email}`,
-                  onExceeded: "fail",
-                })
-                .pipe(
-                  Effect.as(undefined),
-                  Effect.catchTag("RateLimiterError", (error) =>
-                    Effect.succeed(error.reason._tag === "RateLimitExceeded" ? scope : undefined),
+            const exceeded = yield* Effect.forEach(
+              SIGN_IN_LIMITS,
+              ({ scope, limit, window }) =>
+                limiter
+                  .consume({
+                    limit,
+                    window,
+                    key: scope === "client" ? `sign-in:${email}:${ip}` : `sign-in:${email}`,
+                    onExceeded: "fail",
+                  })
+                  .pipe(
+                    Effect.as(undefined),
+                    Effect.catchTag("RateLimiterError", (error) =>
+                      Effect.succeed(error.reason._tag === "RateLimitExceeded" ? scope : undefined),
+                    ),
                   ),
-                ),
+              { concurrency: 1 },
             ).pipe(Effect.map((scopes) => scopes.find((scope) => scope !== undefined)))
             if (exceeded) {
               yield* CanonicalLog.annotate({ blocked: `sign-in-${exceeded}-limit` })

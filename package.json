@@ -27,7 +27,7 @@
     "bench:load": "pnpm --filter @app/bench load",
     "changeset": "changeset",
     "audit": "pnpm audit --audit-level high",
-    "prepare": "lefthook install || true",
+    "prepare": "(lefthook install || true) && (effect-tsgo patch --typescript --no-oxlint --skip-missing || true)",
     "bench:size": "pnpm --filter @app/bench size",
     "check:comments": "node --experimental-strip-types scripts/comments.ts check",
     "check:boundaries": "node --experimental-strip-types scripts/boundaries.ts",
@@ -40,6 +40,7 @@
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@changesets/cli": "catalog:",
+    "@effect/tsgo": "catalog:",
     "@types/node": "catalog:",
     "lefthook": "catalog:",
     "oxc-parser": "catalog:",

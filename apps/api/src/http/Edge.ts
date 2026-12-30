@@ -77,33 +77,32 @@ export const EdgeMiddleware = HttpRouter.middleware(
         json(TooManyRequests, new TooManyRequests({ message: "Slow down" }), 429),
     })
 
-    const guard = <E, R>(
+    const guard = Effect.fnUntraced(function* <E, R>(
       req: HttpServerRequest.HttpServerRequest,
       app: Effect.Effect<HttpServerResponse.HttpServerResponse, E, R>,
-    ) =>
-      Effect.gen(function* () {
-        if (!originAllowed(req)) {
-          yield* CanonicalLog.annotate({ blocked: "origin", origin: req.headers.origin })
-          return json(Forbidden, new Forbidden({ message: "Cross-origin request blocked" }), 403)
-        }
-        return yield* rateLimited(app).pipe(
-          Effect.catchTag("RateLimiterError", (error) =>
-            pathOf(req).startsWith("/api/auth/")
-              ? Effect.logError("rate limiter unavailable, failing closed", error).pipe(
-                  Effect.as(
-                    json(
-                      ServiceUnavailable,
-                      new ServiceUnavailable({ message: "Try again shortly" }),
-                      503,
-                    ),
+    ) {
+      if (!originAllowed(req)) {
+        yield* CanonicalLog.annotate({ blocked: "origin", origin: req.headers.origin })
+        return json(Forbidden, new Forbidden({ message: "Cross-origin request blocked" }), 403)
+      }
+      return yield* rateLimited(app).pipe(
+        Effect.catchTag("RateLimiterError", (error) =>
+          pathOf(req).startsWith("/api/auth/")
+            ? Effect.logError("rate limiter unavailable, failing closed", error).pipe(
+                Effect.as(
+                  json(
+                    ServiceUnavailable,
+                    new ServiceUnavailable({ message: "Try again shortly" }),
+                    503,
                   ),
-                )
-              : Effect.logWarning("rate limiter unavailable, failing open", error).pipe(
-                  Effect.andThen(app),
                 ),
-          ),
-        )
-      })
+              )
+            : Effect.logWarning("rate limiter unavailable, failing open", error).pipe(
+                Effect.andThen(app),
+              ),
+        ),
+      )
+    })
 
     return (
       app: Effect.Effect<HttpServerResponse.HttpServerResponse, Types.unhandled>,

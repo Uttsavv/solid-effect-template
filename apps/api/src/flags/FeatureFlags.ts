@@ -58,32 +58,36 @@ export class FeatureFlags extends Context.Service<
         )
         const client = OpenFeature.getClient(DOMAIN)
 
-        const resolve = (key: string, fallback: unknown, context: EvaluationContext) => {
+        const resolve = (
+          key: string,
+          fallback: unknown,
+          context: EvaluationContext,
+        ): Promise<unknown> => {
           if (typeof fallback === "boolean") return client.getBooleanValue(key, fallback, context)
           if (typeof fallback === "number") return client.getNumberValue(key, fallback, context)
           return client.getStringValue(key, String(fallback), context)
         }
 
         return FeatureFlags.of({
-          evaluate: (viewer) =>
-            Effect.gen(function* () {
-              const context = contextOf(viewer)
-              const entries = yield* Effect.promise(() =>
-                Promise.all(
-                  Object.entries(FlagDefaults).map(
-                    async ([key, fallback]) =>
-                      [key, await resolve(key, fallback, context)] as const,
-                  ),
+          evaluate: Effect.fn("flags.evaluate")(function* (viewer) {
+            const context = contextOf(viewer)
+            const entries = yield* Effect.forEach(
+              Object.entries(FlagDefaults),
+              ([key, fallback]) =>
+                Effect.map(
+                  Effect.promise(() => resolve(key, fallback, context)),
+                  (value) => [key, value] as const,
                 ),
-              )
-              const flags = yield* Schema.decodeUnknownEffect(Flags)(
-                Object.fromEntries(entries),
-              ).pipe(Effect.orElseSucceed(() => FlagDefaults))
-              yield* Effect.annotateCurrentSpan(
-                Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flag.${k}`, v])),
-              )
-              return flags
-            }).pipe(Effect.withSpan("flags.evaluate")),
+              { concurrency: 10 },
+            )
+            const flags = yield* Schema.decodeUnknownEffect(Flags)(
+              Object.fromEntries(entries),
+            ).pipe(Effect.orElseSucceed(() => FlagDefaults))
+            yield* Effect.annotateCurrentSpan(
+              Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flag.${k}`, v])),
+            )
+            return flags
+          }),
           track: (event, viewer) =>
             Effect.sync(() =>
               client.track(`${event.feature}.${event.action}`, contextOf(viewer), {
