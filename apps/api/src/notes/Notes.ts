@@ -112,35 +112,32 @@ export class Notes extends Context.Service<
             .slice(0, NoteListLimit)
             .map((e) => e.note),
         ),
-      create: (owner, input) =>
-        Effect.gen(function* () {
-          const now = yield* DateTime.now
-          const n = new Note({
-            id: NoteId.make(crypto.randomUUID()),
-            title: input.title,
-            body: input.body,
-            createdAt: now,
-            updatedAt: now,
-          })
-          store.set(n.id, { owner, note: n, seq: ++seq })
-          return n
-        }),
-      update: (owner, id, input) =>
-        Effect.gen(function* () {
-          const entry = yield* owned(owner, id)
-          const n = new Note({
-            ...entry.note,
-            ...stripUndefined(input),
-            updatedAt: yield* DateTime.now,
-          })
-          store.set(id, { ...entry, note: n })
-          return n
-        }),
-      remove: (owner, id) =>
-        Effect.gen(function* () {
-          yield* owned(owner, id)
-          store.delete(id)
-        }),
+      create: Effect.fnUntraced(function* (owner, input) {
+        const now = yield* DateTime.now
+        const n = new Note({
+          id: NoteId.make(crypto.randomUUID()),
+          title: input.title,
+          body: input.body,
+          createdAt: now,
+          updatedAt: now,
+        })
+        store.set(n.id, { owner, note: n, seq: ++seq })
+        return n
+      }),
+      update: Effect.fnUntraced(function* (owner, id, input) {
+        const entry = yield* owned(owner, id)
+        const n = new Note({
+          ...entry.note,
+          ...stripUndefined(input),
+          updatedAt: yield* DateTime.now,
+        })
+        store.set(id, { ...entry, note: n })
+        return n
+      }),
+      remove: Effect.fnUntraced(function* (owner, id) {
+        yield* owned(owner, id)
+        store.delete(id)
+      }),
     })
   })
 }

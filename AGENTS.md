@@ -23,6 +23,7 @@ pnpm monorepo: Solid 2 SSR web app, Effect 4 API, shared HTTP contract.
 - No code comments. Put decisions in `docs/adr` (ADR 0002). `pnpm check:comments` must pass.
 - Deep modules: small interface, real work behind it. Delete pass-throughs (ADR 0009).
 - Build features as tracer bullets: contract, repository, handler, page, e2e, in that order (Notes is the reference).
+- `pnpm typecheck` also runs the Effect language service, and its suggestions fail too. Fix the code; do not lower a rule in `packages/tsconfig/base.json` to pass (ADR 0021).
 - Tests cross the same interface callers use (`HttpApiTest` for handlers, Playwright for pages).
 - Every page passes axe in light and dark, and no CSP violations (ADR 0010, 0004).
 - Add a changeset for user-visible changes.

@@ -18,6 +18,67 @@
     "noFallthroughCasesInSwitch": true,
     "noPropertyAccessFromIndexSignature": false,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "ignoreEffectSuggestionsInTscExitCode": false,
+        "allowedUnstableApis": [
+          "effect/ByteSize",
+          "effect/http",
+          "effect/http-api",
+          "effect/observability",
+          "effect/persistence/RateLimiter",
+          "@effect/platform-node",
+          "@effect/vitest"
+        ],
+        "effectFn": ["span", "untraced"],
+        "brandedSchemaClasses": ["Class", "TaggedClass", "Opaque"],
+        "diagnosticSeverity": {
+          "anyUnknownInErrorContext": "error",
+          "effectTryWithoutCatch": "error",
+          "globalConsoleInEffect": "error",
+          "globalDateInEffect": "error",
+          "globalFetchInEffect": "error",
+          "globalJsonInEffect": "error",
+          "globalRandomInEffect": "error",
+          "globalTimersInEffect": "error",
+          "missingConcurrencyOption": "error",
+          "processEnvInEffect": "error",
+          "promiseAllInEffect": "error",
+          "promiseRaceInEffect": "error"
+        },
+        "overrides": [
+          {
+            "include": [
+              "../../apps/api/src/**/*.ts",
+              "../../apps/web/src/**/*.ts",
+              "../../apps/web/src/**/*.tsx",
+              "../../packages/contract/src/**/*.ts"
+            ],
+            "options": { "diagnosticSeverity": { "nodeBuiltinImport": "error" } }
+          },
+          {
+            "include": ["../../apps/api/src/**/*.ts", "../../packages/contract/src/**/*.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "asyncFunction": "error",
+                "globalConsole": "error",
+                "globalFetch": "error",
+                "globalJson": "error",
+                "globalRandom": "error",
+                "globalTimers": "error",
+                "newPromise": "error",
+                "processEnv": "error"
+              }
+            }
+          },
+          {
+            "include": ["../../apps/api/src/main.ts"],
+            "options": { "diagnosticSeverity": { "nodeBuiltinImport": "off" } }
+          }
+        ]
+      }
+    ]
   }
 }

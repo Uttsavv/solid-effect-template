@@ -27,7 +27,7 @@ const signedInClient = (current: CurrentUserView) =>
     Effect.provide(client, asUser(Layer.succeed(Notes, notes), current)),
   )
 
-const notesContract = (name: string, repository: Layer.Layer<Notes, unknown>) =>
+const notesContract = <E>(name: string, repository: Layer.Layer<Notes, E>) =>
   layer(repository.pipe(Layer.orDie))(`notes contract: ${name}`, (it) => {
     it.effect("creates, lists, updates and deletes a note", () =>
       Effect.gen(function* () {

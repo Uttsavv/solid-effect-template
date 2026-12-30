@@ -1,9 +1,11 @@
 import { type CurrentUserView, CurrentUserView as User, UserId } from "@app/contract"
 import { Context, Data, Effect, Layer } from "effect"
-import { Cookies, HttpServerRequest } from "effect/http"
+import { Cookies, type HttpServerRequest } from "effect/http"
 import { Auth } from "./Auth.ts"
 
 class SessionLookupError extends Data.TaggedError("SessionLookupError")<{ cause: unknown }> {}
+
+type Request = HttpServerRequest.HttpServerRequest
 
 type Session = {
   readonly user: CurrentUserView | undefined
@@ -13,24 +15,19 @@ type Session = {
 export class Viewer extends Context.Service<
   Viewer,
   {
-    readonly session: Effect.Effect<Session, never, HttpServerRequest.HttpServerRequest>
-    readonly current: Effect.Effect<
-      CurrentUserView | undefined,
-      never,
-      HttpServerRequest.HttpServerRequest
-    >
+    readonly session: (request: Request) => Effect.Effect<Session>
+    readonly current: (request: Request) => Effect.Effect<CurrentUserView | undefined>
   }
 >()("app/Viewer") {
   static readonly layer = Layer.effect(
     Viewer,
     Effect.gen(function* () {
       const auth = yield* Auth
-      const session = Effect.gen(function* () {
-        const req = yield* HttpServerRequest.HttpServerRequest
+      const session = Effect.fn("Viewer.session")(function* (request: Request) {
         const { headers, response } = yield* Effect.tryPromise({
           try: () =>
             auth.api.getSession({
-              headers: new Headers(req.headers as Record<string, string>),
+              headers: new Headers(request.headers as Record<string, string>),
               returnHeaders: true,
             }),
           catch: (cause) => new SessionLookupError({ cause }),
@@ -45,7 +42,10 @@ export class Viewer extends Context.Service<
         })
         return { user, refreshed }
       })
-      return Viewer.of({ session, current: Effect.map(session, (s) => s.user) })
+      return Viewer.of({
+        session,
+        current: (request) => Effect.map(session(request), (s) => s.user),
+      })
     }),
   )
 
@@ -53,8 +53,8 @@ export class Viewer extends Context.Service<
     Layer.succeed(
       Viewer,
       Viewer.of({
-        session: Effect.succeed({ user, refreshed: Cookies.empty }),
-        current: Effect.succeed(user),
+        session: () => Effect.succeed({ user, refreshed: Cookies.empty }),
+        current: () => Effect.succeed(user),
       }),
     )
 }

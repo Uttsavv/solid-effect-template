@@ -35,21 +35,21 @@ export const FeaturesLive = HttpApiBuilder.group(
     const flags = yield* FeatureFlags
     const viewer = yield* Viewer
     return handlers.handleAll({
-      flags: () => Effect.flatMap(viewer.current, (user) => flags.evaluate({ userId: user?.id })),
-      track: ({ payload }) =>
-        Effect.gen(function* () {
-          const user = yield* viewer.current
-          yield* CanonicalLog.annotate({ feature: payload.feature, feature_action: payload.action })
-          yield* flags.track(payload, { userId: user?.id })
-          yield* Effect.logInfo("feature used").pipe(
-            Effect.annotateLogs({
-              event: "feature-usage",
-              feature: payload.feature,
-              action: payload.action,
-              user_id: user?.id,
-            }),
-          )
-        }),
+      flags: ({ request }) =>
+        Effect.flatMap(viewer.current(request), (user) => flags.evaluate({ userId: user?.id })),
+      track: Effect.fnUntraced(function* ({ payload, request }) {
+        const user = yield* viewer.current(request)
+        yield* CanonicalLog.annotate({ feature: payload.feature, feature_action: payload.action })
+        yield* flags.track(payload, { userId: user?.id })
+        yield* Effect.logInfo("feature used").pipe(
+          Effect.annotateLogs({
+            event: "feature-usage",
+            feature: payload.feature,
+            action: payload.action,
+            user_id: user?.id,
+          }),
+        )
+      }),
     })
   }),
 )
